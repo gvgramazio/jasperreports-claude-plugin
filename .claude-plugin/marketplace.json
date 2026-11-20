@@ -1,0 +1,14 @@
+{
+  "name": "jasperreports-tools",
+  "description": "Community JasperReports Library development skills and agents.",
+  "owner": {
+    "name": "Giuseppe Valerio Gramazio"
+  },
+  "plugins": [
+    {
+      "name": "jasperreports",
+      "source": "./",
+      "description": "Skills and a reviewer agent for JasperReports Library projects."
+    }
+  ]
+}

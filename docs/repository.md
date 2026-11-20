@@ -52,8 +52,7 @@ every required check can run there.
 ## Suggested sequence of small PRs
 
 For a new project, the foundation may be reviewed as one bootstrap PR, followed
-by one skill or tightly coupled feature per PR. The initial local scaffold is
-uncommitted; split/review it before publishing if desired. Thereafter:
+by one skill or tightly coupled feature per PR. Thereafter:
 
 1. A skill proposal issue with clear acceptance criteria.
 2. A Conventional Commit topic branch and PR.

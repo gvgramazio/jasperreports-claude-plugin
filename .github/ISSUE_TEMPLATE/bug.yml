@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible skill, packaging or report-validation problem.
+title: "bug: "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data. Do not attach secrets or private customer reports.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and surface
+      description: Plugin, Claude Code/chat/Cowork, JasperReports, Java, OS.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Skill/prompt, minimal sanitized input and exact command.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Error and validation evidence
+      description: Full sanitized cause chain and which checks actually ran.

@@ -1,0 +1,51 @@
+# Contributing
+
+## Workflow
+
+1. Open a bug report or skill proposal with an observable outcome.
+2. Branch from the current default branch: `feat/<topic>`, `fix/<topic>`,
+   or `docs/<topic>`. The current repository uses `master`; do not silently
+   rename it. `main` is also compatible with the CI configuration.
+3. Keep one coherent feature/fix per PR. Add original instructions, relevant
+   fixtures/evals, and update documentation in the same PR.
+4. Run the checks in [testing](docs/testing.md) and record exact results.
+5. Request review, resolve feedback, and squash merge after required checks.
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+feat(author): add grouped invoice report guidance
+fix(export): preserve spreadsheet numeric cells
+test(migrate): cover legacy compiled report rejection
+docs: clarify Cowork limitations
+feat!: drop a previously supported report dialect
+```
+
+Allowed types: `feat`, `fix`, `docs`, `test`, `ci`, `chore`, `refactor`, `perf`,
+`build`, `revert`, `style`. Use a lowercase kebab-case scope when present.
+For breaking changes, use `!` and describe the change in a `BREAKING CHANGE:`
+footer. CI validates PR titles because the squash title becomes the commit
+subject. Contributors should use the same convention for individual commits;
+CI does not enforce every intermediate commit.
+
+## Skill authoring
+
+- Name the skill for its task, not a model or vendor.
+- Write a precise natural-language description with selection boundaries.
+- Detect exact JasperReports/Java versions and use version-matched sources.
+- Ask for missing behavior decisions instead of inventing report requirements.
+- Keep compile, fill, export, and visual inspection distinct.
+- Use synthetic data; never include secrets, production reports or personal data.
+- Add behavioral positive, edge/failure and non-trigger cases. A keyword or
+  file-presence check alone does not establish skill correctness.
+- Keep instructions short enough to load only what the task needs.
+- Link to upstream documentation; do not copy upstream source/manuals into
+  this MIT-licensed plugin without appropriate permission and licensing.
+
+## Releases
+
+Use SemVer for the plugin, independently of the JasperReports dependency.
+Update the manifest and [changelog](CHANGELOG.md) in a release PR. Complete
+the release gates in [testing](docs/testing.md), squash merge, tag the reviewed
+commit `vX.Y.Z`, and publish a GitHub release with tested versions and limitations.
+No automated publishing or privileged release workflow is enabled initially.

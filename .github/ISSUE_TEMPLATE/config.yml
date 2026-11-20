@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: JasperReports upstream
+    url: https://github.com/Jaspersoft/jasperreports
+    about: Engine issues unrelated to this plugin belong upstream.

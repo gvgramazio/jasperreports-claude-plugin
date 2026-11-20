@@ -32,10 +32,9 @@ jobs:
         with:
           node-version: "22"
       - run: >-
-          npm exec --yes
-          --package=@commitlint/cli@19.8.1
-          --package=@commitlint/config-conventional@19.8.1
-          -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+          npm install --no-save --no-package-lock
+          @commitlint/cli@19.8.1 @commitlint/config-conventional@19.8.1
+      - run: ./node_modules/.bin/commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

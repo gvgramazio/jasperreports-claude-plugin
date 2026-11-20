@@ -1,0 +1,62 @@
+# Repository governance
+
+These files prepare governance; **they do not configure GitHub remotely**.
+No branch rules, labels, issues, PRs, releases or repository settings are created
+by writing this checkout. A maintainer must publish the files and apply settings.
+
+## Maintainer setup checklist
+
+1. Keep the existing `master` default branch, or deliberately rename it to `main`
+   later. CI supports both; the ruleset selects `~DEFAULT_BRANCH`.
+2. Enable Issues, Discussions if useful, private vulnerability reporting, and
+   dependency alerts where the repository plan supports them.
+3. Under pull-request settings, enable **squash merging only**, use the PR title
+   as the squash subject, and enable automatic deletion of merged topic branches.
+4. Publish the workflows, open a bootstrap PR and run CI so the check contexts
+   `structural`, `report-smoke` and `pr-title` are registered.
+5. Create/import a branch ruleset using the
+   [ruleset template](../.github/branch-ruleset.json), after checking GitHub's
+   current API/UI schema and plan restrictions. Choose strict required checks,
+   PRs, resolved threads, linear history, and no deletion/force pushes.
+6. The template requires **zero approvals** for a solo-maintainer repository,
+   while still requiring PRs and CI. Once another maintainer can review, set
+   one required approval, enable code-owner reviews, and consider last-push
+   approval. Do not lock the sole owner out by requiring their own approval.
+7. Set bypass actors explicitly only if needed; none are supplied by this
+   template. Keep exceptions narrow and audited.
+8. Create labels such as `bug`, `enhancement`, `documentation`, `skill`,
+   `evaluation`, `compatibility`, `good first issue` and `blocked`.
+   Issue templates do not presume those labels already exist.
+9. Confirm [CODEOWNERS](../.github/CODEOWNERS) resolves to an owner with write access.
+10. Create the first skill-roadmap issues from [the catalog](catalog.md).
+
+The ruleset JSON is a proposed GitHub configuration, not a locally enforceable
+policy or an assertion that the API has accepted it. Branch protection availability
+depends on visibility and plan. Review the rules against the actual repository.
+
+## CI boundaries
+
+- Runs structural tests and a Java 17 / JasperReports 7.1.1 runtime fixture.
+- Validates PR titles on title edits and new commits, including fork PRs.
+- Uses read-only repository permissions, no secrets, and no `pull_request_target`.
+- Does not call Claude or publish eval output automatically.
+- Does not execute production templates or connect databases.
+- Dependabot proposes dependency/action updates; it does not auto-merge them.
+- Required workflows have no path filters so documentation PRs still get checks.
+
+For stronger supply-chain controls, pin action references to verified immutable
+SHAs and review updates. Do not add privileged publishing permissions to ordinary
+PR jobs. If a merge queue is enabled later, add `merge_group` triggers and ensure
+every required check can run there.
+
+## Suggested sequence of small PRs
+
+For a new project, the foundation may be reviewed as one bootstrap PR, followed
+by one skill or tightly coupled feature per PR. The initial local scaffold is
+uncommitted; split/review it before publishing if desired. Thereafter:
+
+1. A skill proposal issue with clear acceptance criteria.
+2. A Conventional Commit topic branch and PR.
+3. Deterministic tests plus approved Claude eval evidence.
+4. Review and squash merge.
+5. A release PR with manifest/changelog update and tested-version matrix.

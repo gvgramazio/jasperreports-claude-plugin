@@ -1,0 +1,31 @@
+name: Skill proposal
+description: Propose a bounded JasperReports workflow with observable acceptance criteria.
+title: "skill: "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Skill name and catalog entry
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: User scenario and selection boundary
+      description: Natural trigger, non-trigger, and why an existing skill is insufficient.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Versions, product and prerequisites
+      description: Library versus Server/IO/Studio; exact engine and required tools/modules.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests
+      description: Normal and edge/failure fixtures, measurable output, behavioral eval rubric.
+    validations:
+      required: true

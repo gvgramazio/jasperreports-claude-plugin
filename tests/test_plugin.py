@@ -1,0 +1,172 @@
+import importlib.util
+import json
+from pathlib import Path
+import re
+import unittest
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def markdown_document(path):
+    text = path.read_text(encoding="utf-8")
+    match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", text, re.DOTALL)
+    if match is None:
+        raise ValueError(f"Missing frontmatter: {path}")
+    metadata = yaml.safe_load(match.group(1))
+    if not isinstance(metadata, dict):
+        raise ValueError(f"Frontmatter must be a mapping: {path}")
+    return metadata, match.group(2).strip()
+
+
+class PluginTests(unittest.TestCase):
+    def test_marketplace_resolves_to_the_plugin(self):
+        manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        self.assertRegex(manifest["name"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+        self.assertTrue(manifest["description"])
+        self.assertTrue(manifest["author"]["name"])
+        self.assertTrue(marketplace["owner"]["name"])
+        for entry in marketplace["plugins"]:
+            with self.subTest(plugin=entry["name"]):
+                source = (ROOT / entry["source"]).resolve()
+                self.assertTrue(source.is_relative_to(ROOT))
+                plugin = json.loads((source / ".claude-plugin/plugin.json").read_text())
+                self.assertEqual(entry["name"], plugin["name"])
+        self.assertTrue((ROOT / "skills").is_dir())
+        self.assertTrue((ROOT / "agents").is_dir())
+        self.assertFalse((ROOT / ".claude-plugin/skills").exists())
+
+    def test_components_have_valid_discovery_metadata(self):
+        paths = list((ROOT / "skills").glob("*/SKILL.md"))
+        self.assertTrue(paths)
+        names = []
+        for path in paths:
+            with self.subTest(path=path):
+                metadata, body = markdown_document(path)
+                self.assertEqual(path.parent.name, metadata["name"])
+                self.assertIsInstance(metadata["description"], str)
+                self.assertLessEqual(len(metadata["description"]), 1024)
+                self.assertTrue(body)
+                names.append(metadata["name"])
+        self.assertEqual(len(names), len(set(names)))
+        for path in (ROOT / "agents").glob("*.md"):
+            with self.subTest(path=path):
+                metadata, body = markdown_document(path)
+                self.assertEqual(path.stem, metadata["name"])
+                self.assertTrue(metadata["description"])
+                self.assertTrue(body)
+                tools = {value.strip() for value in metadata["tools"].split(",")}
+                self.assertTrue(tools)
+                self.assertTrue(tools <= {"Read", "Glob", "Grep"})
+
+    def test_documentation_links_resolve_locally(self):
+        paths = list(ROOT.glob("*.md"))
+        for directory in ("docs", "skills", "agents", "evals", ".github"):
+            paths.extend((ROOT / directory).rglob("*.md"))
+        for path in paths:
+            if "results" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for destination in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
+                if re.match(r"^[a-z]+://", destination) or destination.startswith("#"):
+                    continue
+                target = destination.split("#", 1)[0]
+                with self.subTest(path=path, destination=destination):
+                    self.assertTrue((path.parent / target).exists())
+
+    def test_every_skill_has_positive_and_edge_behavioral_cases(self):
+        coverage = {}
+        negative = False
+        for prompt in (ROOT / "evals").glob("*/prompt.md"):
+            with self.subTest(case=prompt.parent.name):
+                metadata, body = markdown_document(prompt)
+                self.assertTrue(body)
+                self.assertGreater(metadata["max_turns"], 0)
+                self.assertGreater(metadata["timeout_seconds"], 0)
+                self.assertTrue(set(metadata["allowed_tools"]) <= {"Read", "Glob", "Grep", "Skill"})
+                tags = metadata["tags"]
+                self.assertIsInstance(tags, list)
+                graders = list((prompt.parent / "graders").glob("*.md"))
+                self.assertTrue(graders)
+                selection = False
+                outcome = False
+                for path in graders:
+                    grader, rubric = markdown_document(path)
+                    if grader["type"] == "llm":
+                        self.assertTrue(rubric)
+                        outcome = True
+                    elif grader["type"] == "tool_used":
+                        self.assertEqual(grader["tool"], "Skill")
+                        if "input_match" in grader:
+                            re.compile(grader["input_match"])
+                            selection = True
+                        if grader.get("max") == 0:
+                            self.assertEqual(grader["min"], 0)
+                            self.assertEqual(grader["arm"], "both")
+                            negative = True
+                    else:
+                        self.fail(f"Unexpected grader type: {grader['type']}")
+                self.assertTrue(outcome)
+                if "non-trigger" not in tags:
+                    self.assertTrue(selection)
+                    skill_tags = [tag for tag in tags if tag.startswith("skill:")]
+                    self.assertEqual(len(skill_tags), 1)
+                    skill = skill_tags[0].split(":", 1)[1]
+                    self.assertTrue((ROOT / "skills" / skill / "SKILL.md").exists())
+                    patterns = [
+                        markdown_document(path)[0].get("input_match", "")
+                        for path in graders
+                    ]
+                    self.assertTrue(any(re.search(pattern, f'{{"skill":"jasperreports:{skill}"}}')
+                                        for pattern in patterns if pattern))
+                    coverage.setdefault(skill, set()).update(tags)
+        for path in (ROOT / "skills").glob("*/SKILL.md"):
+            with self.subTest(skill=path.parent.name):
+                self.assertIn("positive", coverage.get(path.parent.name, set()))
+                self.assertIn("edge", coverage.get(path.parent.name, set()))
+        self.assertTrue(negative)
+
+    def test_ruleset_required_checks_are_real_unfiltered_jobs(self):
+        ruleset = json.loads((ROOT / ".github/branch-ruleset.json").read_text())
+        required = next(rule["parameters"]["required_status_checks"]
+                        for rule in ruleset["rules"]
+                        if rule["type"] == "required_status_checks")
+        jobs = set()
+        for path in (ROOT / ".github/workflows").glob("*.yml"):
+            # BaseLoader preserves "on" as a string rather than YAML 1.1's boolean.
+            workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+            self.assertEqual(workflow["permissions"], {"contents": "read"})
+            self.assertIn("pull_request", workflow["on"])
+            self.assertNotIn("pull_request_target", workflow["on"])
+            event = workflow["on"]["pull_request"]
+            if isinstance(event, dict):
+                self.assertNotIn("paths", event)
+                self.assertNotIn("paths-ignore", event)
+            jobs.update(job.get("name", name) for name, job in workflow["jobs"].items())
+        self.assertTrue({check["context"] for check in required} <= jobs)
+
+
+class ConventionalTitleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "check_pr_title", ROOT / "scripts/check_pr_title.py")
+        cls.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.module)
+
+    def test_accepts_scoped_unscoped_and_breaking_subjects(self):
+        for title in ("feat(author): add report", "docs: explain exports", "fix!: change API",
+                      "feat(data-source)!: change contract"):
+            with self.subTest(title=title):
+                self.assertTrue(self.module.valid_title(title))
+
+    def test_rejects_missing_type_description_and_multiline_subjects(self):
+        for title in ("", "Add report", "Feat: add report", "feat: ", "feat:  add report",
+                      "feat: add\nfix: another", "feat: add\rfix: another", "feat: add ",
+                      "feat(Bad scope): add report"):
+            with self.subTest(title=title):
+                self.assertFalse(self.module.valid_title(title))

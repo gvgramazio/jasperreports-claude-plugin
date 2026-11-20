@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "jasperreports",
-      "source": "./",
+      "source": "./plugins/jasperreports",
       "description": "Skills and a reviewer agent for JasperReports Library projects."
     }
   ]

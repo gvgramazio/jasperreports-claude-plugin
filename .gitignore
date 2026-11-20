@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 target/
-evals/results/
+plugins/*/evals/results/
 .claude/settings.local.json
 *.jasper
 *.jrprint

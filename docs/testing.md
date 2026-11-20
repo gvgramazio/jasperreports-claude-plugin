@@ -19,16 +19,16 @@ check details such as subject case and maximum header length. The PR-title actio
 does not enforce all of those additional commitlint rules. Both checks run on
 PRs rather than as part of the local Python suite.
 
-With Claude Code installed, validate the two manifests:
+With Claude Code installed, validate the plugin and the marketplace:
 
 ```sh
-claude plugin validate .claude-plugin/plugin.json
-claude plugin validate .claude-plugin/marketplace.json
+claude plugin validate ./plugins/jasperreports
+claude plugin validate .
 ```
 
 Use `--strict` if supported by the installed version to fail on warnings.
-Also load `claude --plugin-dir .`, confirm six skills and one agent are discovered,
-and try marketplace installation in a clean test profile.
+Also load `claude --plugin-dir ./plugins/jasperreports`, confirm six skills and
+one agent are discovered, and try marketplace installation in a clean test profile.
 
 ## 2. JasperReports runtime fixture
 
@@ -67,13 +67,13 @@ running a billable suite; CI intentionally does not run it.
 For one approved smoke case:
 
 ```sh
-claude plugin eval . --case discover-project --runs 1 --ablation none --no-publish
+claude plugin eval ./plugins/jasperreports --case discover-project --runs 1 --ablation none --no-publish
 ```
 
 For full acceptance after approval:
 
 ```sh
-claude plugin eval . --runs 3 --threshold 1.0 --no-publish
+claude plugin eval ./plugins/jasperreports --runs 3 --threshold 1.0 --no-publish
 ```
 
 Keep reports local with `--no-publish`; results are ignored by git.

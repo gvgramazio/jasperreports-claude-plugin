@@ -9,12 +9,12 @@ do not split every report element into a separate skill.
 
 | Skill | Scope | Implementation |
 | --- | --- | --- |
-| discover | Engine/Java versions, build/classpath, source/resource inventory | [Initial](../skills/discover/SKILL.md) |
-| author | JRXML, fields/parameters, expressions, basic bands and layout | [Initial](../skills/author/SKILL.md) |
-| compile-test | Compile/fill/export pipeline, fixtures and regression assertions | [Initial](../skills/compile-test/SKILL.md) |
-| debug | XML/compile/fill/export failures, minimal reproduction | [Initial](../skills/debug/SKILL.md) |
-| export | Requested exporter configuration and output-specific trade-offs | [Initial](../skills/export/SKILL.md) |
-| migrate | 6.x to 7.x, minor upgrades, extensions and compiled artifacts | [Initial](../skills/migrate/SKILL.md) |
+| discover | Engine/Java versions, build/classpath, source/resource inventory | [Initial](../plugins/jasperreports/skills/discover/SKILL.md) |
+| author | JRXML, fields/parameters, expressions, basic bands and layout | [Initial](../plugins/jasperreports/skills/author/SKILL.md) |
+| compile-test | Compile/fill/export pipeline, fixtures and regression assertions | [Initial](../plugins/jasperreports/skills/compile-test/SKILL.md) |
+| debug | XML/compile/fill/export failures, minimal reproduction | [Initial](../plugins/jasperreports/skills/debug/SKILL.md) |
+| export | Requested exporter configuration and output-specific trade-offs | [Initial](../plugins/jasperreports/skills/export/SKILL.md) |
+| migrate | 6.x to 7.x, minor upgrades, extensions and compiled artifacts | [Initial](../plugins/jasperreports/skills/migrate/SKILL.md) |
 
 These six cover the report development loop. Export and author are deliberately
 broad first; split them only when real use cases show their instructions are too

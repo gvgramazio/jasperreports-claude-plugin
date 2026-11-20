@@ -7,6 +7,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / "plugins/jasperreports"
 
 
 def markdown_document(path):
@@ -22,25 +23,33 @@ def markdown_document(path):
 
 class PluginTests(unittest.TestCase):
     def test_marketplace_resolves_to_the_plugin(self):
-        manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())
         marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
         self.assertRegex(manifest["name"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
         self.assertTrue(manifest["description"])
         self.assertTrue(manifest["author"]["name"])
         self.assertTrue(marketplace["owner"]["name"])
+        sources = []
         for entry in marketplace["plugins"]:
             with self.subTest(plugin=entry["name"]):
+                self.assertNotIn("..", entry["source"])
                 source = (ROOT / entry["source"]).resolve()
-                self.assertTrue(source.is_relative_to(ROOT))
+                self.assertTrue(source.is_relative_to(ROOT / "plugins"))
                 plugin = json.loads((source / ".claude-plugin/plugin.json").read_text())
                 self.assertEqual(entry["name"], plugin["name"])
-        self.assertTrue((ROOT / "skills").is_dir())
-        self.assertTrue((ROOT / "agents").is_dir())
-        self.assertFalse((ROOT / ".claude-plugin/skills").exists())
+                sources.append(source)
+        self.assertIn(PLUGIN, sources)
+        self.assertFalse((ROOT / ".claude-plugin/plugin.json").exists())
+        for component in ("skills", "agents", "evals"):
+            self.assertTrue((PLUGIN / component).is_dir())
+            self.assertFalse((ROOT / component).exists())
+        self.assertFalse((PLUGIN / ".claude-plugin/skills").exists())
+        for repository_only in ("tests", "docs", ".github", "CLAUDE.md", "CONTRIBUTING.md"):
+            self.assertFalse((PLUGIN / repository_only).exists())
 
     def test_components_have_valid_discovery_metadata(self):
-        paths = list((ROOT / "skills").glob("*/SKILL.md"))
+        paths = list((PLUGIN / "skills").glob("*/SKILL.md"))
         self.assertTrue(paths)
         names = []
         for path in paths:
@@ -52,7 +61,7 @@ class PluginTests(unittest.TestCase):
                 self.assertTrue(body)
                 names.append(metadata["name"])
         self.assertEqual(len(names), len(set(names)))
-        for path in (ROOT / "agents").glob("*.md"):
+        for path in (PLUGIN / "agents").glob("*.md"):
             with self.subTest(path=path):
                 metadata, body = markdown_document(path)
                 self.assertEqual(path.stem, metadata["name"])
@@ -64,7 +73,7 @@ class PluginTests(unittest.TestCase):
 
     def test_documentation_links_resolve_locally(self):
         paths = list(ROOT.glob("*.md"))
-        for directory in ("docs", "skills", "agents", "evals", ".github"):
+        for directory in ("docs", "plugins", ".github"):
             paths.extend((ROOT / directory).rglob("*.md"))
         for path in paths:
             if "results" in path.parts:
@@ -80,7 +89,7 @@ class PluginTests(unittest.TestCase):
     def test_every_skill_has_positive_and_edge_behavioral_cases(self):
         coverage = {}
         negative = False
-        for prompt in (ROOT / "evals").glob("*/prompt.md"):
+        for prompt in (PLUGIN / "evals").glob("*/prompt.md"):
             with self.subTest(case=prompt.parent.name):
                 metadata, body = markdown_document(prompt)
                 self.assertTrue(body)
@@ -115,7 +124,7 @@ class PluginTests(unittest.TestCase):
                     skill_tags = [tag for tag in tags if tag.startswith("skill:")]
                     self.assertEqual(len(skill_tags), 1)
                     skill = skill_tags[0].split(":", 1)[1]
-                    self.assertTrue((ROOT / "skills" / skill / "SKILL.md").exists())
+                    self.assertTrue((PLUGIN / "skills" / skill / "SKILL.md").exists())
                     patterns = [
                         markdown_document(path)[0].get("input_match", "")
                         for path in graders
@@ -123,7 +132,7 @@ class PluginTests(unittest.TestCase):
                     self.assertTrue(any(re.search(pattern, f'{{"skill":"jasperreports:{skill}"}}')
                                         for pattern in patterns if pattern))
                     coverage.setdefault(skill, set()).update(tags)
-        for path in (ROOT / "skills").glob("*/SKILL.md"):
+        for path in (PLUGIN / "skills").glob("*/SKILL.md"):
             with self.subTest(skill=path.parent.name):
                 self.assertIn("positive", coverage.get(path.parent.name, set()))
                 self.assertIn("edge", coverage.get(path.parent.name, set()))

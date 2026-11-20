@@ -25,7 +25,7 @@ See [testing](docs/testing.md) for commands and release acceptance criteria.
 With Claude Code installed, load the checkout for one development session:
 
 ```sh
-claude --plugin-dir .
+claude --plugin-dir ./plugins/jasperreports
 ```
 
 Once this repository's plugin files have been published:
@@ -35,9 +35,10 @@ Once this repository's plugin files have been published:
 /plugin install jasperreports@jasperreports-tools
 ```
 
-The repository is both a single plugin and a marketplace pointing to that
-plugin at its root. Skills and agents live at the root, not inside
-`.claude-plugin/`. Validate both manifests as described in [testing](docs/testing.md).
+The repository is a marketplace whose single plugin lives in
+[`plugins/jasperreports/`](plugins/jasperreports). Only that folder is copied
+when the plugin is installed; tests, docs, and repository tooling stay at the
+root. Validate the plugin and marketplace as described in [testing](docs/testing.md).
 
 ## Initial skills
 
@@ -54,7 +55,7 @@ Describe the task naturally to let Claude select a skill, or invoke it explicitl
 For example: "Fix this JRXML compilation error without changing the report layout."
 The [complete catalog and roadmap](docs/catalog.md) links to each implementation.
 
-The `jasperreports:report-reviewer` [agent](agents/report-reviewer.md) performs
+The `jasperreports:report-reviewer` [agent](plugins/jasperreports/agents/report-reviewer.md) performs
 bounded, read-only reviews. It cannot compile reports or certify visual output.
 
 ## Recommended workflow

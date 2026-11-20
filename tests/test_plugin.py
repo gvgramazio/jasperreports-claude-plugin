@@ -1,4 +1,3 @@
-import importlib.util
 import json
 from pathlib import Path
 import re
@@ -139,7 +138,10 @@ class PluginTests(unittest.TestCase):
         for path in (ROOT / ".github/workflows").glob("*.yml"):
             # BaseLoader preserves "on" as a string rather than YAML 1.1's boolean.
             workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
-            self.assertEqual(workflow["permissions"], {"contents": "read"})
+            permissions = workflow["permissions"]
+            self.assertEqual(permissions["contents"], "read")
+            self.assertTrue(set(permissions) <= {"contents", "pull-requests"})
+            self.assertTrue(all(value == "read" for value in permissions.values()))
             self.assertIn("pull_request", workflow["on"])
             self.assertNotIn("pull_request_target", workflow["on"])
             event = workflow["on"]["pull_request"]
@@ -148,25 +150,26 @@ class PluginTests(unittest.TestCase):
                 self.assertNotIn("paths-ignore", event)
             jobs.update(job.get("name", name) for name, job in workflow["jobs"].items())
         self.assertTrue({check["context"] for check in required} <= jobs)
+        self.assertTrue({"pr-title", "commitlint"} <=
+                        {check["context"] for check in required})
 
-
-class ConventionalTitleTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        spec = importlib.util.spec_from_file_location(
-            "check_pr_title", ROOT / "scripts/check_pr_title.py")
-        cls.module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cls.module)
-
-    def test_accepts_scoped_unscoped_and_breaking_subjects(self):
-        for title in ("feat(author): add report", "docs: explain exports", "fix!: change API",
-                      "feat(data-source)!: change contract"):
-            with self.subTest(title=title):
-                self.assertTrue(self.module.valid_title(title))
-
-    def test_rejects_missing_type_description_and_multiline_subjects(self):
-        for title in ("", "Add report", "Feat: add report", "feat: ", "feat:  add report",
-                      "feat: add\nfix: another", "feat: add\rfix: another", "feat: add ",
-                      "feat(Bad scope): add report"):
-            with self.subTest(title=title):
-                self.assertFalse(self.module.valid_title(title))
+    def test_commit_checks_run_for_new_and_updated_pull_requests(self):
+        workflow = yaml.load((ROOT / ".github/workflows/pr-title.yml").read_text(),
+                             Loader=yaml.BaseLoader)
+        self.assertTrue({"opened", "edited", "synchronize", "reopened"} <=
+                        set(workflow["on"]["pull_request"]["types"]))
+        self.assertEqual(workflow["permissions"]["pull-requests"], "read")
+        title_steps = workflow["jobs"]["pr-title"]["steps"]
+        self.assertTrue(any(step.get("uses", "").startswith(
+            "amannn/action-semantic-pull-request@") for step in title_steps))
+        commit_steps = workflow["jobs"]["commitlint"]["steps"]
+        self.assertTrue(any(
+            step.get("uses", "").startswith("actions/checkout@") and
+            step.get("with", {}).get("fetch-depth") == "0" and
+            step.get("with", {}).get("ref") == "${{ github.event.pull_request.head.sha }}"
+            for step in commit_steps))
+        self.assertTrue(any(
+            '--from "$BASE_SHA" --to "$HEAD_SHA"' in step.get("run", "") and
+            step.get("env", {}).get("BASE_SHA") == "${{ github.event.pull_request.base.sha }}" and
+            step.get("env", {}).get("HEAD_SHA") == "${{ github.event.pull_request.head.sha }}"
+            for step in commit_steps))

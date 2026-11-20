@@ -31,7 +31,8 @@
         "required_status_checks": [
           {"context": "structural"},
           {"context": "report-smoke"},
-          {"context": "pr-title"}
+          {"context": "pr-title"},
+          {"context": "commitlint"}
         ]
       }
     }

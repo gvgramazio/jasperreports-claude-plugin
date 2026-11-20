@@ -13,7 +13,7 @@ by writing this checkout. A maintainer must publish the files and apply settings
 3. Under pull-request settings, enable **squash merging only**, use the PR title
    as the squash subject, and enable automatic deletion of merged topic branches.
 4. Publish the workflows, open a bootstrap PR and run CI so the check contexts
-   `structural`, `report-smoke` and `pr-title` are registered.
+   `structural`, `report-smoke`, `pr-title` and `commitlint` are registered.
 5. Create/import a branch ruleset using the
    [ruleset template](../.github/branch-ruleset.json), after checking GitHub's
    current API/UI schema and plan restrictions. Choose strict required checks,
@@ -37,11 +37,15 @@ depends on visibility and plan. Review the rules against the actual repository.
 ## CI boundaries
 
 - Runs structural tests and a Java 17 / JasperReports 7.1.1 runtime fixture.
-- Validates PR titles on title edits and new commits, including fork PRs.
-- Uses read-only repository permissions, no secrets, and no `pull_request_target`.
+- Validates PR titles and every individual PR commit, including fork PRs.
+- Uses the PR title as the squash subject when configured; a maintainer must
+  verify the proposed squash message, which GitHub allows them to edit.
+- Uses a read-only GitHub token, no additional secrets, and no
+  `pull_request_target`.
 - Does not call Claude or publish eval output automatically.
 - Does not execute production templates or connect databases.
 - Dependabot proposes dependency/action updates; it does not auto-merge them.
+- The pinned commitlint CLI packages in the workflow need manual version updates.
 - Required workflows have no path filters so documentation PRs still get checks.
 
 For stronger supply-chain controls, pin action references to verified immutable

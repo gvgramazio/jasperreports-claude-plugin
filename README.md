@@ -1,0 +1,99 @@
+# JasperReports skills for Claude
+
+A community-maintained Claude Code plugin for **JasperReports Library**.
+Not an official Jaspersoft or Anthropic product. JasperReports Server, Studio,
+and IO are distinct products; this plugin does not imply support for their APIs.
+
+## Status
+
+Version `0.1.0` is an initial, Code-first release. Skills are portable instructions;
+chat and Cowork support is not yet verified. The runtime fixture pins
+JasperReports **7.1.1** and Java **17**; this is not a claim that every 7.x version
+has been tested. Migration guidance covers the 6.x/7.x boundary.
+
+There are three separate validation layers:
+
+1. Repository tests check packaging, links, eval coverage, and governance files.
+2. Java tests compile, fill, and export a real report using synthetic data.
+3. Claude evals check skill selection and response behavior. These require an
+   authenticated Claude Code installation and are not replaced by layers 1 or 2.
+
+See [testing](docs/testing.md) for commands and release acceptance criteria.
+
+## Install or develop
+
+With Claude Code installed, load the checkout for one development session:
+
+```sh
+claude --plugin-dir .
+```
+
+Once this repository's plugin files have been published:
+
+```text
+/plugin marketplace add gvgramazio/jasperreports-claude-plugin
+/plugin install jasperreports@jasperreports-tools
+```
+
+The repository is both a single plugin and a marketplace pointing to that
+plugin at its root. Skills and agents live at the root, not inside
+`.claude-plugin/`. Validate both manifests as described in [testing](docs/testing.md).
+
+## Initial skills
+
+| Command | Purpose |
+| --- | --- |
+| `/jasperreports:discover` | Identify engine version, build, resources, and validation commands |
+| `/jasperreports:author` | Create or edit a report using the project's JRXML dialect |
+| `/jasperreports:compile-test` | Compile, fill, and test reports with deterministic fixtures |
+| `/jasperreports:debug` | Diagnose failures at the correct pipeline stage |
+| `/jasperreports:export` | Configure PDF, XLSX, HTML, CSV, and other requested exports |
+| `/jasperreports:migrate` | Plan and validate engine, template, and dependency migration |
+
+Describe the task naturally to let Claude select a skill, or invoke it explicitly.
+For example: "Fix this JRXML compilation error without changing the report layout."
+The [complete catalog and roadmap](docs/catalog.md) links to each implementation.
+
+The `jasperreports:report-reviewer` [agent](agents/report-reviewer.md) performs
+bounded, read-only reviews. It cannot compile reports or certify visual output.
+
+## Recommended workflow
+
+1. Discover the project's exact JasperReports and Java versions.
+2. Give Claude a report specification, expected output format, and synthetic data.
+3. Make a small JRXML change, compile it, fill it, and export it.
+4. Assert text, totals, page count, and format-specific behavior.
+5. Inspect the rendered output, then request a report review.
+6. Submit a small PR with the commands and results recorded.
+
+Use Jaspersoft Studio when visual design or supported format conversion is
+needed. Do not execute untrusted JRXML expressions, deserialize untrusted
+compiled reports, or provide production credentials to an evaluation fixture.
+These skills are guidance, not an execution sandbox.
+
+## Project navigation
+
+- [Skill catalog and release roadmap](docs/catalog.md)
+- [Platform capabilities and architecture](docs/architecture.md)
+- [Testing and behavioral evaluations](docs/testing.md)
+- [Contribution and Conventional Commit workflow](CONTRIBUTING.md)
+- [GitHub settings and branch rules](docs/repository.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [License](LICENSE)
+
+## Sources
+
+Use version-matched upstream sources, not remembered API names:
+
+- [JasperReports repository](https://github.com/Jaspersoft/jasperreports)
+- [Release changes](https://github.com/Jaspersoft/jasperreports/blob/master/changes.txt)
+- [API reference](https://jasperreports.sourceforge.net/api/index.html)
+- [Samples](https://jasperreports.sourceforge.net/sample.reference/README.html)
+- [Configuration reference](https://jasperreports.sourceforge.net/config.reference.html)
+- [Claude plugin components](https://code.claude.com/docs/en/plugins/components.md)
+- [Claude platform support](https://claude.com/docs/plugins/platform-support)
+
+Online references can describe a newer release than the consuming project.
+The MIT license covers this plugin's original content, not JasperReports or
+its dependencies, which retain their respective licenses.

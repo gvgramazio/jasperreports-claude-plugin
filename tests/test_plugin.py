@@ -48,6 +48,11 @@ class PluginTests(unittest.TestCase):
         for repository_only in ("tests", "docs", ".github", "CLAUDE.md", "CONTRIBUTING.md"):
             self.assertFalse((PLUGIN / repository_only).exists())
 
+    def test_plugin_readme_meets_directory_minimum(self):
+        text = (PLUGIN / "README.md").read_text(encoding="utf-8")
+        prose = re.sub(r"```.*?```|`[^`]*`", " ", text, flags=re.DOTALL)
+        self.assertGreaterEqual(len(re.findall(r"[A-Za-z0-9][\w'-]*", prose)), 40)
+
     def test_components_have_valid_discovery_metadata(self):
         paths = list((PLUGIN / "skills").glob("*/SKILL.md"))
         self.assertTrue(paths)

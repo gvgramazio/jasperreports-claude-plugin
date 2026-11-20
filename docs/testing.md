@@ -8,12 +8,16 @@ Python 3.12+ is used for the repository checks. From the repository root:
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m unittest discover -s tests -v
-PR_TITLE='feat(author): add report guidance' .venv/bin/python scripts/check_pr_title.py
 ```
 
 These check manifest/marketplace resolution, component frontmatter, local links,
-positive/edge/non-trigger eval coverage, PR subjects, and required CI job names.
+positive/edge/non-trigger eval coverage, and required CI job names.
 They are repository-specific checks, **not the authoritative Claude validator**.
+GitHub Actions separately validate PR titles and individual PR commit messages.
+The commitlint CLI uses `commitlint.config.mjs`; its standard rules also
+check details such as subject case and maximum header length. The PR-title action
+does not enforce all of those additional commitlint rules. Both checks run on
+PRs rather than as part of the local Python suite.
 
 With Claude Code installed, validate the two manifests:
 

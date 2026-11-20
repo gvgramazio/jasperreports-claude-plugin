@@ -25,8 +25,11 @@ Allowed types: `feat`, `fix`, `docs`, `test`, `ci`, `chore`, `refactor`, `perf`,
 `build`, `revert`, `style`. Use a lowercase kebab-case scope when present.
 For breaking changes, use `!` and describe the change in a `BREAKING CHANGE:`
 footer. CI validates PR titles because the squash title becomes the commit
-subject. Contributors should use the same convention for individual commits;
-CI does not enforce every intermediate commit.
+subject. CI also checks every individual PR commit with commitlint, including
+commits that commitlint normally ignores by default. Its standard rules include
+a 100-character header limit, subject-case restrictions and no final period. Commit
+messages must also follow the repository's wording and privacy instructions in
+[CLAUDE.md](CLAUDE.md); those instructions require human review.
 
 ## Skill authoring
 

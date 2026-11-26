@@ -48,6 +48,15 @@ class PluginTests(unittest.TestCase):
         for repository_only in ("tests", "docs", ".github", "CLAUDE.md", "CONTRIBUTING.md"):
             self.assertFalse((PLUGIN / repository_only).exists())
 
+    def test_install_source_includes_complete_license(self):
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        for entry in marketplace["plugins"]:
+            with self.subTest(plugin=entry["name"]):
+                license_path = ROOT / entry["source"] / "LICENSE"
+                self.assertTrue(license_path.is_file())
+                self.assertFalse(license_path.is_symlink())
+                self.assertEqual(license_path.read_bytes(), (ROOT / "LICENSE").read_bytes())
+
     def test_plugin_readme_meets_directory_minimum(self):
         text = (PLUGIN / "README.md").read_text(encoding="utf-8")
         prose = re.sub(r"```.*?```|`[^`]*`", " ", text, flags=re.DOTALL)

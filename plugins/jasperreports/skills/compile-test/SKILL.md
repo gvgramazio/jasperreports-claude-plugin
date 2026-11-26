@@ -1,6 +1,6 @@
 ---
 name: compile-test
-description: Compile, fill, export, and regression-test JasperReports reports with deterministic synthetic fixtures. Use when asked to validate a JRXML report or build a report test pipeline, not merely to check XML well-formedness.
+description: Compile, fill, export, and regression-test JasperReports reports with deterministic synthetic fixtures. Use when asked whether a JRXML report is actually validated, including when only XML well-formedness has been checked, or to build a report test pipeline. Distinguish XML parsing from engine compilation and output validation; do not invoke for unrelated application XML.
 ---
 
 # Compile and test reports

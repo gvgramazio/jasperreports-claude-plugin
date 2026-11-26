@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,9 +16,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JRPrintText;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
@@ -39,10 +42,7 @@ class ReportSmokeTest {
 
     @BeforeAll
     static void compileFixture() throws JRException, java.io.IOException {
-        try (InputStream source = Objects.requireNonNull(
-                ReportSmokeTest.class.getResourceAsStream("/reports/invoice.jrxml"))) {
-            report = JasperCompileManager.compileReport(source);
-        }
+        report = compileResource("/reports/invoice.jrxml");
     }
 
     @Test
@@ -121,6 +121,78 @@ class ReportSmokeTest {
         assertTrue(failure.getMessage().contains("missing"));
     }
 
+    @Test
+    void authoredInvoicePreservesTypedTotalsAcrossFreshFills() throws Exception {
+        JasperReport authored = compileResource("/reports/authored-invoice.jrxml");
+        List<Map<String, ?>> rows = List.of(row("Alpha", "0.10"), row("Beta", "0.20"));
+        for (int run = 0; run < 2; run++) {
+            assertAuthoredTotal(fill(authored, rows), "0.30");
+        }
+    }
+
+    @Test
+    void authoredInvoiceHandlesEmptyAndNullInput() throws Exception {
+        JasperReport authored = compileResource("/reports/authored-invoice.jrxml");
+        assertAuthoredTotal(fill(authored, List.of()), "0.00");
+        assertAuthoredTotal(fill(authored, List.of(row(null, null), row("Gamma", "1.25"))),
+                "1.25");
+    }
+
+    @Test
+    void fixesStringDecimalExpressionsWithoutChangingTheInputContract() throws Exception {
+        String source;
+        try (InputStream input = Objects.requireNonNull(
+                ReportSmokeTest.class.getResourceAsStream("/reports/string-amount.jrxml"))) {
+            source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        String broken = source.replace("new java.math.BigDecimal($F{amount})", "$F{amount}");
+        JRException compilation = assertThrows(JRException.class,
+                () -> JasperCompileManager.compileReport(
+                        new ByteArrayInputStream(broken.getBytes(StandardCharsets.UTF_8))));
+        assertTrue(compilation.getMessage().contains("add"));
+        assertTrue(compilation.getMessage().contains("String"));
+
+        JasperReport corrected = compileResource("/reports/string-amount.jrxml");
+        JasperPrint print = fill(corrected, List.of(Map.of("amount", "1.25")));
+        assertEquals(new BigDecimal("2.25"), lastDecimalValue(print));
+        assertTrue(pdfText(print, 1).contains("2.25"));
+
+        JRException invalid = assertThrows(JRException.class,
+                () -> fill(corrected, List.of(Map.of("amount", "not-a-decimal"))));
+        Throwable cause = invalid;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        assertInstanceOf(NumberFormatException.class, cause);
+    }
+
+    private static JasperReport compileResource(String resource)
+            throws JRException, java.io.IOException {
+        try (InputStream source = Objects.requireNonNull(
+                ReportSmokeTest.class.getResourceAsStream(resource))) {
+            return JasperCompileManager.compileReport(source);
+        }
+    }
+
+    private static void assertAuthoredTotal(JasperPrint print, String expected) throws Exception {
+        assertEquals(0, new BigDecimal(expected).compareTo(lastDecimalValue(print)));
+        String text = pdfText(print, 1);
+        assertTrue(text.contains("Synthetic invoice"));
+        assertTrue(text.matches("(?s).*Total\\s+" + Pattern.quote(expected) + "\\b.*"), text);
+    }
+
+    private static BigDecimal lastDecimalValue(JasperPrint print) {
+        return print.getPages().stream()
+                .flatMap(page -> page.getElements().stream())
+                .filter(JRPrintText.class::isInstance)
+                .map(JRPrintText.class::cast)
+                .map(JRPrintText::getValue)
+                .filter(BigDecimal.class::isInstance)
+                .map(BigDecimal.class::cast)
+                .reduce((previous, current) -> current)
+                .orElseThrow(() -> new AssertionError("No decimal print value"));
+    }
+
     private static Map<String, ?> row(String label, String amount) {
         Map<String, Object> row = new HashMap<>();
         row.put("label", label);
@@ -129,11 +201,16 @@ class ReportSmokeTest {
     }
 
     private static JasperPrint fill(List<Map<String, ?>> rows) throws JRException {
+        return fill(report, rows);
+    }
+
+    private static JasperPrint fill(JasperReport template, List<Map<String, ?>> rows)
+            throws JRException {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("Title", "Synthetic invoice");
         parameters.put(JRParameter.REPORT_LOCALE, Locale.US);
         parameters.put(JRParameter.REPORT_TIME_ZONE, TimeZone.getTimeZone("UTC"));
-        return JasperFillManager.fillReport(report, parameters, new JRMapCollectionDataSource(rows));
+        return JasperFillManager.fillReport(template, parameters, new JRMapCollectionDataSource(rows));
     }
 
     private static String pdfText(JasperPrint print, int expectedPages) throws Exception {

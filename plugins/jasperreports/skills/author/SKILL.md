@@ -1,6 +1,6 @@
 ---
 name: author
-description: Create or edit JasperReports JRXML reports from a specification, including fields, parameters, expressions, bands, and basic layout. Use for report authoring; detect 6.x versus 7.x syntax before editing and do not treat a migration as ordinary authoring.
+description: Create or edit JasperReports JRXML reports from a specification, or clarify missing engine, data, and business rules before authoring. Use when asked what information a report needs or whether its requirements are sufficient; do not invent tax, rounding, null, or no-data behavior. Detect 6.x versus 7.x syntax before editing and do not treat migration as ordinary authoring.
 ---
 
 # Author a JasperReports report

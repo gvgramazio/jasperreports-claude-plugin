@@ -1,0 +1,11 @@
+<jasperReport name="amount-plus-one" pageWidth="200" pageHeight="40" columnWidth="200"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+  <field name="amount" class="java.lang.String"/>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="200" height="20" pattern="0.00">
+        <expression><![CDATA[new java.math.BigDecimal($F{amount}).add(new java.math.BigDecimal("1.00"))]]></expression>
+      </element>
+    </band>
+  </detail>
+</jasperReport>

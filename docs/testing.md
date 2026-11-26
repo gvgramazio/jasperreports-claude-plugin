@@ -10,16 +10,7 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-These check manifest/marketplace resolution, component frontmatter, local links,
-positive/edge/non-trigger eval coverage, and required CI job names.
-Reviewer discovery is mandatory, even if its directory exists but is empty.
-Synthetic tool-call inputs check negative grader scopes without calling a model.
-They are repository-specific checks, **not the authoritative Claude validator**.
-GitHub Actions separately validate PR titles and individual PR commit messages.
-The commitlint CLI uses `commitlint.config.mjs`; its standard rules also
-check details such as subject case and maximum header length. The PR-title action
-does not enforce all of those additional commitlint rules. Both checks run on
-PRs rather than as part of the local Python suite.
+These check manifest/marketplace resolution, component frontmatter, local links, positive/edge/non-trigger eval coverage, and required CI job names. Reviewer discovery is mandatory, even if its directory exists but is empty. Synthetic tool-call inputs check negative grader scopes without calling a model. They are repository-specific checks, **not the authoritative Claude validator**. GitHub Actions separately validate PR titles and individual PR commit messages. The commitlint CLI uses `commitlint.config.mjs`; its standard rules also check details such as subject case and maximum header length. The PR-title action does not enforce all of those additional commitlint rules. Both checks run on PRs rather than as part of the local Python suite.
 
 With Claude Code installed, validate the plugin and the marketplace:
 
@@ -28,53 +19,31 @@ claude plugin validate ./plugins/jasperreports
 claude plugin validate .
 ```
 
-Use `--strict` if supported by the installed version to fail on warnings.
-Also load `claude --plugin-dir ./plugins/jasperreports`, confirm six skills and
-one agent are discovered, and try marketplace installation in a clean test profile.
+Use `--strict` if supported by the installed version to fail on warnings. Also load `claude --plugin-dir ./plugins/jasperreports`, confirm six skills and one agent are discovered, and try marketplace installation in a clean test profile.
 
 ## 2. JasperReports runtime fixture
 
-Prerequisites: JDK 17+ and Maven 3.9+. This is a test project, not an application
-dependency or a replacement for the consuming project's build:
+Prerequisites: JDK 17+ and Maven 3.9+. This is a test project, not an application dependency or a replacement for the consuming project's build:
 
 ```sh
 mvn -B -ntp -f tests/report-smoke/pom.xml test
 ```
 
-The fixture pins JasperReports 7.1.1 with matching PDF and font modules.
-It uses original 7.x JRXML and synthetic map data, fixed locale/timezone and
-headless mode. It tests compilation, decimal totals, PDF text/page extraction
-with PDFBox, Unicode, empty/null/long input, two-page output, repeated fills with
-fresh cursors, HTML text, and rejection of an undeclared expression field.
+The fixture pins JasperReports 7.1.1 with matching PDF and font modules. It uses original 7.x JRXML and synthetic map data, fixed locale/timezone and headless mode. It tests compilation, decimal totals, PDF text/page extraction with PDFBox, Unicode, empty/null/long input, two-page output, repeated fills with fresh cursors, HTML text, and rejection of an undeclared expression field.
 
-It does not prove every skill is correct or cover XLSX, migration conversion,
-all 7.x releases, PDF accessibility, visual geometry or application deployment.
-Use a version matrix and independent output validators as those features grow.
-No database, GUI, credentials or production templates are involved.
-PDF output stays in memory; Maven results go under the test project's `target/`.
+The [authored invoice](../tests/report-smoke/src/test/resources/reports/authored-invoice.jrxml) and [String-amount report](../tests/report-smoke/src/test/resources/reports/string-amount.jrxml) preserve reviewed templates returned by behavioral evaluations, with formatting, comments and synthetic UUID metadata normalized. Their tests check actual `BigDecimal` print values as well as independently parsed PDF text and page counts. The invoice covers repeated fills, null input and a zero total on empty input. The String-amount case reproduces the broken expression, preserves String callers when correcting it, and requires malformed numbers to remain visible as fill failures.
+
+It does not prove every skill is correct or cover XLSX, migration conversion, all 7.x releases, PDF accessibility, visual geometry or application deployment. Use a version matrix and independent output validators as those features grow. No database, GUI, credentials or production templates are involved. PDF output stays in memory; Maven results go under the test project's `target/`.
 
 ## 3. Claude behavioral evals
 
-The native format is documented in
-[Claude plugin evals](https://code.claude.com/docs/en/plugin-evals.md).
-It requires Claude Code v2.1.269+ and normal provider authentication.
-Each skill has a natural positive and edge/failure prompt with a selection
-grader and concrete outcome rubric, plus a near-miss/non-trigger case.
-On a non-trigger case, the `skill:<name>` tag identifies the skill that must
-**not** be selected. Its negative grader rejects only `jasperreports:<name>`,
-so another appropriate skill is allowed (for example, migration instead of
-authoring). The globally unrelated case has no skill tag and rejects every
-`jasperreports:*` call, but permits skills from other plugins.
+The native format is documented in [Claude plugin evals](https://code.claude.com/docs/en/plugin-evals.md). It requires Claude Code v2.1.269+ and normal provider authentication. Each skill has a natural positive and edge/failure prompt with a selection grader and concrete outcome rubric, plus a near-miss/non-trigger case. On a non-trigger case, the `skill:<name>` tag identifies the skill that must **not** be selected. Its negative grader rejects only `jasperreports:<name>`, so another appropriate skill is allowed (for example, migration instead of authoring). The globally unrelated case has no skill tag and rejects every `jasperreports:*` call, but permits skills from other plugins.
 
-Negative graders use `min: 0`, `max: 0`, and `arm: both`; they are scored in
-both arms rather than treated as positive skill-selection indicators. Structural
-checks require positive, edge and non-trigger coverage for every implemented
-skill and test the negative patterns against matching and nonmatching calls.
+Negative graders use `min: 0`, `max: 0`, and `arm: both`; they are scored in both arms rather than treated as positive skill-selection indicators. Structural checks require positive, edge and non-trigger coverage for every implemented skill and test the negative patterns against matching and nonmatching calls.
 
-Do not mistake checked-in eval definitions for executed passing evaluations.
-These are model calls that consume account usage and may use the configured
-remote provider. Use only authorized synthetic inputs. Obtain approval before
-running a billable suite; CI intentionally does not run it.
+Do not mistake checked-in eval definitions for executed passing evaluations. These are model calls that consume account usage and may use the configured remote provider. Use only authorized synthetic inputs. Obtain approval before running a billable suite; CI intentionally does not run it.
+
+For an approved usage allowance, count the aggregate result's `costUsd` once: it already includes judge calls. Subscription authentication consumes plan usage; this dollar value is a list-price estimate, not proof of an additional charge. Pass the remaining allowance as `--max-cost-usd` and keep concurrency at one. The ceiling is checked between runs, so an in-flight run can exceed it; stop before starting another run and obtain approval if the cumulative allowance is exceeded.
 
 For one approved smoke case:
 
@@ -88,18 +57,13 @@ For full acceptance after approval:
 claude plugin eval ./plugins/jasperreports --runs 3 --threshold 1.0 --no-publish
 ```
 
-Keep reports local with `--no-publish`; results are ignored by git.
-Compare with/without-plugin scores and selection indicators. With a baseline,
-Skill invocation graders may be diagnostic rather than counted in the score;
-review them explicitly. A score alone does not establish that the plugin helped.
-During iteration, refine inaccurate descriptions/rubrics and rerun affected
-cases, then repeat the full suite. Do not lower thresholds to conceal failures.
+Keep reports local with `--no-publish`; results are ignored by git. Compare with/without-plugin scores and selection indicators. With a baseline, Skill invocation graders may be diagnostic rather than counted in the score; review them explicitly. A score alone does not establish that the plugin helped. During iteration, refine inaccurate descriptions/rubrics and rerun affected cases, then repeat the full suite. Do not lower thresholds to conceal failures.
 
-The initial evals intentionally grant only read/skill tools. They test
-version-aware guidance, correct selection and honest handling of missing runtime
-tools, not model-generated reports executing successfully. Add trusted,
-scaffolded end-to-end authoring/build/export cases before claiming autonomous
-report production. The deterministic Java fixture tests the pipeline separately.
+Record the actual model and namespaced Skill arguments, not only the grader score. Native reports do not retain the full trace by default; use `--keep-temp` when that evidence is needed, extract only sanitized evidence, and remove the exact temporary directory created by the run. Kept directories can contain sealed configuration written by the evaluated plugin; never execute commands or load Git configuration from inside them. Redact account/session metadata and machine paths without corrupting synthetic JRXML UUIDs or other report data.
+
+The detailed `compile-pipeline` case allows 300 seconds after repeated 120-second timeouts with the correct skill selected but no final response. Its turn limit, outcome criteria and perfect-score threshold remain unchanged. Report timeouts as failed runs even if a later attempt succeeds.
+
+The initial evals intentionally grant only read/skill tools. They test version-aware guidance, correct selection and honest handling of missing runtime tools, not model-generated reports executing successfully. Add trusted, scaffolded end-to-end authoring/build/export cases before claiming autonomous report production. The deterministic Java fixture tests the pipeline separately.
 
 ## Release acceptance
 
@@ -107,16 +71,29 @@ report production. The deterministic Java fixture tests the pipeline separately.
 - Authoritative Claude manifest validation and actual skill/agent loading pass.
 - Every skill's positive/edge cases passes all outcome graders across three runs.
 - Expected skill selection occurs on each with-plugin positive/edge run.
-- Each per-skill near miss avoids its excluded skill; another relevant skill
-  remains allowed.
+- Each per-skill near miss avoids its excluded skill; another relevant skill remains allowed.
 - The unrelated request does not invoke JasperReports skills.
 - Review baseline deltas, cost and noisy judge results; document no improvement.
 - Inspect representative rendered output and record exact runtime/model versions.
 - For claimed additional platforms, actually install and exercise them there.
 
-Record evidence in the PR/release rather than claiming tests from file presence.
-Until Claude evaluations/loading and rendering are checked, treat the plugin as
-an initial scaffold, not a behaviorally certified release.
+Record evidence in the PR/release rather than claiming tests from file presence. Until Claude evaluations/loading and rendering are checked, treat the plugin as an initial scaffold, not a behaviorally certified release.
+
+## Targeted validation of issues #11–#14
+
+Executed November 26, 2026 with Claude Code 2.1.332, `claude-opus-5-5`, JasperReports Library 7.1.1, Maven 3.9.11, and Temurin Java 17 plus the locally installed Oracle Java 25. Every listed eval case has one successful with-plugin run, `--ablation none`, and strict score threshold 1.0; this is targeted evidence, not the three-run release gate. The aggregate list-price estimate was $1.7509888, including judges, earlier timeouts and retries; Pro authentication consumes plan usage, and the estimate is not an additional bill.
+
+| Issue | Eval evidence | Result |
+| --- | --- | --- |
+| #11 `discover` | `discover-project`, `discover-mixed`, `discover-near-miss` | All final runs passed outcome and selection checks; the near miss selected no JasperReports skill. |
+| #12 `author` | `author-report`, `author-missing-contract`, `author-near-miss` | All final runs passed; missing requirements invoked `jasperreports:author`, while migration invoked `jasperreports:migrate` instead. |
+| #13 `compile-test` | `compile-pipeline`, `compile-xml-only`, `compile-near-miss` | All final runs passed. The two initial 120-second `compile-pipeline` runs timed out; the unchanged case passed after its timeout was raised to 300 seconds. XML-only report validation selected `compile-test`; ordinary application XML did not. |
+| #14 `debug` | `debug-expression`, `debug-missing-module`, `debug-near-miss` | All final runs passed outcome and selection checks; the generic Java failure did not select a JasperReports skill. |
+| Selection boundary | `unrelated-request` | Passed; no JasperReports skill was invoked. |
+
+The authoring eval's generated 7.x JRXML was compiled and filled against JasperReports 7.1.1, then checked using the exact `BigDecimal` print value and independently parsed PDF text/page count. Normal rows produced `0.30`; empty input produced `0.00`; null label/amount input remained safe and produced the specified `1.25` total. The representative one-page PDF was rendered and visually inspected. The String-input debugging expression was also compiled and filled with `"1.25"` to verify the exact `2.25` result; the original invalid expression and nonnumeric input both failed as expected.
+
+The deterministic report suite passed 9 tests with both Temurin Java 17 and Oracle Java 25. The 10 structural tests passed, and strict native plugin and marketplace validation passed; the plugin directory validator retains its existing missing-icon warning. Machine-generated reports remain ignored local evidence. Earlier failed attempts and single-run eval limitations are retained above; none establishes the full three-run release-acceptance gate or visual inspection of long-text/page-boundary output.
 
 ## Initial scaffold verification
 
@@ -133,7 +110,4 @@ Executed with isolated session-local dependencies, without global installation:
 | Interactive session execution and visual inspection | Not run |
 | Remote GitHub rules and CI execution | Not applied/run; local configuration only |
 
-Claude's directory-listing check also reports a missing icon. That listing-only
-warning does not change manifest validation; add an original supported icon
-before directory submission. The verification above is a baseline, not a claim
-that future edits or every catalog skill have been tested.
+Claude's directory-listing check also reports a missing icon. That listing-only warning does not change manifest validation; add an original supported icon before directory submission. The verification above is a baseline, not a claim that future edits or every catalog skill have been tested.

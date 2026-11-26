@@ -38,4 +38,5 @@ JRXML expressions, deserialize untrusted compiled reports, or give production
 credentials to test fixtures.
 
 Source, documentation, and issue tracker:
-https://github.com/gvgramazio/jasperreports-claude-plugin. MIT licensed.
+https://github.com/gvgramazio/jasperreports-claude-plugin.
+This plugin's original content is covered by the bundled [MIT license](LICENSE).

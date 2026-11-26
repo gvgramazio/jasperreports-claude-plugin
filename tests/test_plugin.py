@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -75,7 +76,9 @@ class PluginTests(unittest.TestCase):
                 self.assertTrue(body)
                 names.append(metadata["name"])
         self.assertEqual(len(names), len(set(names)))
-        for path in (PLUGIN / "agents").glob("*.md"):
+        agents = list((PLUGIN / "agents").glob("*.md"))
+        self.assertIn(PLUGIN / "agents/report-reviewer.md", agents)
+        for path in agents:
             with self.subTest(path=path):
                 metadata, body = markdown_document(path)
                 self.assertEqual(path.stem, metadata["name"])
@@ -84,6 +87,20 @@ class PluginTests(unittest.TestCase):
                 tools = {value.strip() for value in metadata["tools"].split(",")}
                 self.assertTrue(tools)
                 self.assertTrue(tools <= {"Read", "Glob", "Grep"})
+
+    def test_missing_reviewer_discovery_fails_validation(self):
+        original_glob = Path.glob
+
+        def without_reviewer(directory, pattern):
+            return (path for path in original_glob(directory, pattern)
+                    if path != PLUGIN / "agents/report-reviewer.md")
+
+        with patch.object(Path, "glob", without_reviewer):
+            result = unittest.TestResult()
+            PluginTests("test_components_have_valid_discovery_metadata").run(result)
+        self.assertFalse(result.errors)
+        self.assertEqual(len(result.failures), 1)
+        self.assertIn("report-reviewer.md", result.failures[0][1])
 
     def test_documentation_links_resolve_locally(self):
         paths = list(ROOT.glob("*.md"))
@@ -100,7 +117,7 @@ class PluginTests(unittest.TestCase):
                 with self.subTest(path=path, destination=destination):
                     self.assertTrue((path.parent / target).exists())
 
-    def test_every_skill_has_positive_and_edge_behavioral_cases(self):
+    def test_every_skill_has_positive_edge_and_non_trigger_cases(self):
         coverage = {}
         negative = False
         for prompt in (PLUGIN / "evals").glob("*/prompt.md"):
@@ -112,6 +129,14 @@ class PluginTests(unittest.TestCase):
                 self.assertTrue(set(metadata["allowed_tools"]) <= {"Read", "Glob", "Grep", "Skill"})
                 tags = metadata["tags"]
                 self.assertIsInstance(tags, list)
+                self.assertEqual(len(set(tags) & {"positive", "edge", "non-trigger"}), 1)
+                non_trigger = "non-trigger" in tags
+                skill_tags = [tag for tag in tags if tag.startswith("skill:")]
+                skill = None
+                if skill_tags or not non_trigger:
+                    self.assertEqual(len(skill_tags), 1)
+                    skill = skill_tags[0].split(":", 1)[1]
+                    self.assertTrue((PLUGIN / "skills" / skill / "SKILL.md").exists())
                 graders = list((prompt.parent / "graders").glob("*.md"))
                 self.assertTrue(graders)
                 selection = False
@@ -123,22 +148,20 @@ class PluginTests(unittest.TestCase):
                         outcome = True
                     elif grader["type"] == "tool_used":
                         self.assertEqual(grader["tool"], "Skill")
-                        if "input_match" in grader:
-                            re.compile(grader["input_match"])
-                            selection = True
-                        if grader.get("max") == 0:
+                        re.compile(grader["input_match"])
+                        selection = True
+                        if non_trigger:
                             self.assertEqual(grader["min"], 0)
+                            self.assertEqual(grader["max"], 0)
                             self.assertEqual(grader["arm"], "both")
-                            negative = True
+                        else:
+                            self.assertGreater(grader.get("min", 1), 0)
+                            self.assertNotEqual(grader.get("max"), 0)
                     else:
                         self.fail(f"Unexpected grader type: {grader['type']}")
                 self.assertTrue(outcome)
-                if "non-trigger" not in tags:
-                    self.assertTrue(selection)
-                    skill_tags = [tag for tag in tags if tag.startswith("skill:")]
-                    self.assertEqual(len(skill_tags), 1)
-                    skill = skill_tags[0].split(":", 1)[1]
-                    self.assertTrue((PLUGIN / "skills" / skill / "SKILL.md").exists())
+                self.assertTrue(selection)
+                if skill is not None:
                     patterns = [
                         markdown_document(path)[0].get("input_match", "")
                         for path in graders
@@ -146,11 +169,45 @@ class PluginTests(unittest.TestCase):
                     self.assertTrue(any(re.search(pattern, f'{{"skill":"jasperreports:{skill}"}}')
                                         for pattern in patterns if pattern))
                     coverage.setdefault(skill, set()).update(tags)
+                else:
+                    negative = True
         for path in (PLUGIN / "skills").glob("*/SKILL.md"):
             with self.subTest(skill=path.parent.name):
                 self.assertIn("positive", coverage.get(path.parent.name, set()))
                 self.assertIn("edge", coverage.get(path.parent.name, set()))
+                self.assertIn("non-trigger", coverage.get(path.parent.name, set()))
         self.assertTrue(negative)
+
+    def test_non_trigger_graders_match_only_the_intended_skills(self):
+        skills = {path.parent.name for path in (PLUGIN / "skills").glob("*/SKILL.md")}
+        for prompt in (PLUGIN / "evals").glob("*/prompt.md"):
+            metadata, _ = markdown_document(prompt)
+            if "non-trigger" not in metadata["tags"]:
+                continue
+            excluded = {tag.split(":", 1)[1] for tag in metadata["tags"]
+                        if tag.startswith("skill:")}
+            forbidden = excluded or skills | {"future-skill"}
+            allowed = (skills | {f"other-plugin:{skill}" for skill in skills} |
+                       {f"jasperreports-extra:{skill}" for skill in skills} |
+                       {f"jasperreports:{skill}" for skill in skills - forbidden})
+            for path in (prompt.parent / "graders").glob("*.md"):
+                grader, _ = markdown_document(path)
+                if grader["type"] != "tool_used":
+                    continue
+                pattern = grader["input_match"]
+                for separators in ((",", ":"), (", ", ": ")):
+                    for skill in forbidden:
+                        with self.subTest(case=prompt.parent.name, rejected=skill,
+                                          separators=separators):
+                            call = json.dumps({"skill": f"jasperreports:{skill}"},
+                                              separators=separators)
+                            self.assertRegex(call, pattern)
+                    for skill in allowed:
+                        with self.subTest(case=prompt.parent.name, allowed=skill,
+                                          separators=separators):
+                            call = json.dumps({"skill": skill, "args": "jasperreports:author"},
+                                              separators=separators)
+                            self.assertNotRegex(call, pattern)
 
     def test_ruleset_required_checks_are_real_unfiltered_jobs(self):
         ruleset = json.loads((ROOT / ".github/branch-ruleset.json").read_text())

@@ -12,6 +12,8 @@ python3 -m venv .venv
 
 These check manifest/marketplace resolution, component frontmatter, local links,
 positive/edge/non-trigger eval coverage, and required CI job names.
+Reviewer discovery is mandatory, even if its directory exists but is empty.
+Synthetic tool-call inputs check negative grader scopes without calling a model.
 They are repository-specific checks, **not the authoritative Claude validator**.
 GitHub Actions separately validate PR titles and individual PR commit messages.
 The commitlint CLI uses `commitlint.config.mjs`; its standard rules also
@@ -57,7 +59,17 @@ The native format is documented in
 [Claude plugin evals](https://code.claude.com/docs/en/plugin-evals.md).
 It requires Claude Code v2.1.269+ and normal provider authentication.
 Each skill has a natural positive and edge/failure prompt with a selection
-grader and concrete outcome rubric; an unrelated prompt tests non-selection.
+grader and concrete outcome rubric, plus a near-miss/non-trigger case.
+On a non-trigger case, the `skill:<name>` tag identifies the skill that must
+**not** be selected. Its negative grader rejects only `jasperreports:<name>`,
+so another appropriate skill is allowed (for example, migration instead of
+authoring). The globally unrelated case has no skill tag and rejects every
+`jasperreports:*` call, but permits skills from other plugins.
+
+Negative graders use `min: 0`, `max: 0`, and `arm: both`; they are scored in
+both arms rather than treated as positive skill-selection indicators. Structural
+checks require positive, edge and non-trigger coverage for every implemented
+skill and test the negative patterns against matching and nonmatching calls.
 
 Do not mistake checked-in eval definitions for executed passing evaluations.
 These are model calls that consume account usage and may use the configured
@@ -95,6 +107,8 @@ report production. The deterministic Java fixture tests the pipeline separately.
 - Authoritative Claude manifest validation and actual skill/agent loading pass.
 - Every skill's positive/edge cases passes all outcome graders across three runs.
 - Expected skill selection occurs on each with-plugin positive/edge run.
+- Each per-skill near miss avoids its excluded skill; another relevant skill
+  remains allowed.
 - The unrelated request does not invoke JasperReports skills.
 - Review baseline deltas, cost and noisy judge results; document no improvement.
 - Inspect representative rendered output and record exact runtime/model versions.

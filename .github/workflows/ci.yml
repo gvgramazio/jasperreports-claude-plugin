@@ -34,3 +34,18 @@ jobs:
           cache: maven
           cache-dependency-path: tests/report-smoke/pom.xml
       - run: mvn -B -ntp -f tests/report-smoke/pom.xml test
+
+  plugin-install:
+    name: plugin-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/plugin-install/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests/plugin-install
+      - run: python3 tests/plugin-install/check_install.py

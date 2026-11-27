@@ -31,7 +31,7 @@ large or selection is unreliable.
 | tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | [Implemented](../plugins/jasperreports/skills/tables-crosstabs/SKILL.md) |
 | styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | [Implemented](../plugins/jasperreports/skills/styles-fonts/SKILL.md) |
 | localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | [Implemented](../plugins/jasperreports/skills/localization/SKILL.md) |
-| charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | Proposed |
+| charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | [Implemented](../plugins/jasperreports/skills/charts/SKILL.md) |
 | images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding | Proposed |
 
 ## Then: application and output specialization

@@ -33,6 +33,7 @@ In a Claude Code session (v2.1.275 or later):
 | `/jasperreports:tables-crosstabs` | Build and debug table and crosstab components, totals, empty cells and overflow |
 | `/jasperreports:styles-fonts` | Package JRTX styles, conditional styles and embedded font extensions |
 | `/jasperreports:localization` | Localize labels, dates, numbers, time zones and right-to-left text |
+| `/jasperreports:charts` | Build charts with the charts module and verify series against totals |
 
 Describe the task naturally and Claude selects the matching skill, or invoke a
 skill explicitly. The `jasperreports:report-reviewer` agent performs bounded,

@@ -53,6 +53,7 @@ root. Validate the plugin and marketplace as described in [testing](docs/testing
 | `/jasperreports:data-sources` | Connect JDBC, bean, Map, CSV, XML, and JSON data with safe query parameters |
 | `/jasperreports:expressions-groups` | Calculate typed totals, group subtotals, and evaluation and reset times |
 | `/jasperreports:layout-pagination` | Fix clipped or overlapping text, split rules, page breaks, page numbers and empty-input pages |
+| `/jasperreports:subreports-datasets` | Wire subreports and dataset runs with packaged lookup, per-record data and return values |
 
 Describe the task naturally to let Claude select a skill, or invoke it explicitly.
 For example: "Fix this JRXML compilation error without changing the report layout."

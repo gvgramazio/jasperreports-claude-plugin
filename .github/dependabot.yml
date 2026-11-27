@@ -15,3 +15,7 @@ updates:
     groups:
       jasperreports:
         patterns: ["net.sf.jasperreports:*"]
+  - package-ecosystem: npm
+    directory: /tests/plugin-install
+    schedule:
+      interval: monthly

@@ -1,0 +1,12 @@
+{
+  "name": "jasperreports-plugin-install-check",
+  "private": true,
+  "description": "Pinned Claude Code CLI for plugin validation and installation checks.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.332"
+  }
+}

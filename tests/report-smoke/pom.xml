@@ -11,7 +11,20 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jasperreports.version>7.1.1</jasperreports.version>
     <apache.poi.version>5.4.1</apache.poi.version>
+    <spring-boot.version>3.5.7</spring-boot.version>
+    <spring-framework.version>6.2.19</spring-framework.version>
   </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>net.sf.jasperreports</groupId>
@@ -89,6 +102,11 @@
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>6.1.3</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>

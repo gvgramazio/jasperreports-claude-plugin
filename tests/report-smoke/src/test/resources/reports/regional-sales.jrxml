@@ -1,0 +1,67 @@
+<jasperReport name="SyntheticRegionalSales" language="java"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="NoDataSection">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="10"/>
+  <field name="region" class="java.lang.String"/>
+  <field name="product" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <variable name="RegionTotal" class="java.math.BigDecimal" resetType="Group"
+            resetGroup="Region" calculation="Sum">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <variable name="RegionAmounts" class="java.lang.Integer" resetType="Group"
+            resetGroup="Region" calculation="Count">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <variable name="GrandTotal" class="java.math.BigDecimal" calculation="Sum">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <group name="Region">
+    <expression><![CDATA[$F{region}]]></expression>
+    <groupHeader>
+      <band height="20">
+        <element kind="textField" x="0" y="0" width="275" height="20">
+          <expression><![CDATA["Region " + $F{region}]]></expression>
+        </element>
+        <element kind="textField" x="275" y="0" width="280" height="20"
+                 evaluationTime="Group" evaluationGroup="Region">
+          <expression><![CDATA["Header total " + $F{region} + ": " + ($V{RegionTotal} == null ? java.math.BigDecimal.ZERO : $V{RegionTotal}).toPlainString()]]></expression>
+        </element>
+      </band>
+    </groupHeader>
+    <groupFooter>
+      <band height="20">
+        <element kind="textField" x="0" y="0" width="555" height="20">
+          <expression><![CDATA["Subtotal " + $F{region} + ": " + ($V{RegionTotal} == null ? java.math.BigDecimal.ZERO : $V{RegionTotal}).toPlainString() + " (" + $V{RegionAmounts} + " amounts)"]]></expression>
+        </element>
+      </band>
+    </groupFooter>
+  </group>
+  <title height="20">
+    <element kind="textField" x="0" y="0" width="555" height="20" evaluationTime="Report">
+      <expression><![CDATA["Report total: " + ($V{GrandTotal} == null ? java.math.BigDecimal.ZERO : $V{GrandTotal}).toPlainString()]]></expression>
+    </element>
+  </title>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="400" height="20">
+        <expression><![CDATA[$F{product}]]></expression>
+      </element>
+      <element kind="textField" x="400" y="0" width="155" height="20"
+               hTextAlign="Right" blankWhenNull="true">
+        <expression><![CDATA[$F{amount}]]></expression>
+      </element>
+    </band>
+  </detail>
+  <summary height="20">
+    <element kind="textField" x="0" y="0" width="555" height="20">
+      <expression><![CDATA["Summary total: " + ($V{GrandTotal} == null ? java.math.BigDecimal.ZERO : $V{GrandTotal}).toPlainString()]]></expression>
+    </element>
+  </summary>
+  <noData height="20">
+    <element kind="staticText" x="0" y="0" width="555" height="20">
+      <text><![CDATA[No sales for the selected period. Report total: 0]]></text>
+    </element>
+  </noData>
+</jasperReport>

@@ -34,6 +34,7 @@ In a Claude Code session (v2.1.275 or later):
 | `/jasperreports:styles-fonts` | Package JRTX styles, conditional styles and embedded font extensions |
 | `/jasperreports:localization` | Localize labels, dates, numbers, time zones and right-to-left text |
 | `/jasperreports:charts` | Build charts with the charts module and verify series against totals |
+| `/jasperreports:images-barcodes` | Load packaged images and add barcodes that decode to the right values |
 
 Describe the task naturally and Claude selects the matching skill, or invoke a
 skill explicitly. The `jasperreports:report-reviewer` agent performs bounded,

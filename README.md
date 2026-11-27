@@ -58,6 +58,7 @@ root. Validate the plugin and marketplace as described in [testing](docs/testing
 | `/jasperreports:styles-fonts` | Package JRTX styles, conditional styles and embedded font extensions |
 | `/jasperreports:localization` | Localize labels, dates, numbers, time zones and right-to-left text |
 | `/jasperreports:charts` | Build charts with the charts module and verify series against totals |
+| `/jasperreports:images-barcodes` | Load packaged images and add barcodes that decode to the right values |
 
 Describe the task naturally to let Claude select a skill, or invoke it explicitly.
 For example: "Fix this JRXML compilation error without changing the report layout."

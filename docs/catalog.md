@@ -30,7 +30,7 @@ large or selection is unreliable.
 | subreports-datasets | Parameters, dataset runs, resource paths and return values | Packaged-JAR lookup, independent cursors, missing resource failure | [Implemented](../plugins/jasperreports/skills/subreports-datasets/SKILL.md) |
 | tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | [Implemented](../plugins/jasperreports/skills/tables-crosstabs/SKILL.md) |
 | styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | [Implemented](../plugins/jasperreports/skills/styles-fonts/SKILL.md) |
-| localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | Proposed |
+| localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | [Implemented](../plugins/jasperreports/skills/localization/SKILL.md) |
 | charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | Proposed |
 | images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding | Proposed |
 

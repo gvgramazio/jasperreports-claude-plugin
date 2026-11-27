@@ -34,7 +34,7 @@ These six cover the report development loop. Export and author are deliberately 
 | Proposed skill | Useful tasks | Acceptance examples | Status |
 | --- | --- | --- | --- |
 | java-integration | Stream/resource lifecycle, concurrency, compiled-template caching, export cancellation | Packaged application, independent fills, propagated failures | [Implemented](../plugins/jasperreports/skills/java-integration/SKILL.md) |
-| spring-integration | Spring Boot services/controllers, resources and response headers | Integration test for media type, filename, errors and packaged JAR | [#27](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/27) |
+| spring-integration | Spring Boot services/controllers, resources and response headers | Integration test for media type, filename, errors and packaged JAR | [Implemented](../plugins/jasperreports/skills/spring-integration/SKILL.md) |
 | pdf | Fonts, encryption, OpenPDF 1 or 3 module choice, PDF/A and PDF/UA requirements and edition limits | Text extraction, font checks, external conformance validator; never certify from JRXML alone | [#28](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/28) |
 | spreadsheets | XLS/XLSX grid design, types, formulas and sheet settings | POI assertions for dates, decimals, totals and merged cells | [#29](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/29) |
 | html | Images/resources, links, link allow lists and web embedding | Browser render, resource resolution and hyperlink policy | [#30](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/30) |

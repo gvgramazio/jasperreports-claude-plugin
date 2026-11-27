@@ -1,7 +1,7 @@
 # Skill catalog and roadmap
 
 This is a practical catalog, not a promise to support every extension or product.
-Only rows marked **Initial** are implemented. A new skill needs a distinct
+Only rows that link to a skill implementation are implemented. A new skill needs a distinct
 trigger, useful workflow, version-matched references, and behavioral tests;
 do not split every report element into a separate skill.
 
@@ -22,17 +22,17 @@ large or selection is unreliable.
 
 ## Next: common report construction
 
-| Proposed skill | Useful tasks | Acceptance examples |
-| --- | --- | --- |
-| data-sources | JDBC, beans/maps, CSV, XML, JSON/JSONQL; parameter binding | Null/empty inputs, fresh cursor per fill, injection-safe query |
-| expressions-groups | Types, variables, evaluation/reset times, totals, sorting | Exact totals and group resets, BigDecimal and null cases |
-| layout-pagination | Stretch/float, split rules, headers/footers, multi-column reports | Long text, exact page boundaries, no-data and large input |
-| subreports-datasets | Parameters, dataset runs, resource paths and return values | Packaged-JAR lookup, independent cursors, missing resource failure |
-| tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output |
-| styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs |
-| localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection |
-| charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences |
-| images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding |
+| Skill | Useful tasks | Acceptance examples | Implementation |
+| --- | --- | --- | --- |
+| data-sources | JDBC, beans/maps, CSV, XML, JSON/JSONQL; parameter binding | Null/empty inputs, fresh cursor per fill, injection-safe query | [Implemented](../plugins/jasperreports/skills/data-sources/SKILL.md) |
+| expressions-groups | Types, variables, evaluation/reset times, totals, sorting | Exact totals and group resets, BigDecimal and null cases | Proposed |
+| layout-pagination | Stretch/float, split rules, headers/footers, multi-column reports | Long text, exact page boundaries, no-data and large input | Proposed |
+| subreports-datasets | Parameters, dataset runs, resource paths and return values | Packaged-JAR lookup, independent cursors, missing resource failure | Proposed |
+| tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | Proposed |
+| styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | Proposed |
+| localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | Proposed |
+| charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | Proposed |
+| images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding | Proposed |
 
 ## Then: application and output specialization
 

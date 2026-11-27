@@ -28,6 +28,7 @@ In a Claude Code session (v2.1.275 or later):
 | `/jasperreports:migrate` | Plan and validate engine, template, and dependency migration |
 | `/jasperreports:data-sources` | Connect JDBC, bean, Map, CSV, XML, and JSON data with safe query parameters |
 | `/jasperreports:expressions-groups` | Calculate typed totals, group subtotals, and evaluation and reset times |
+| `/jasperreports:layout-pagination` | Fix clipped or overlapping text, split rules, page breaks, page numbers and empty-input pages |
 
 Describe the task naturally and Claude selects the matching skill, or invoke a
 skill explicitly. The `jasperreports:report-reviewer` agent performs bounded,

@@ -1,0 +1,56 @@
+<jasperReport name="SyntheticCustomerOrders" language="java"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="10"/>
+  <dataset name="Lines">
+    <parameter name="Customer" class="java.lang.String"/>
+    <field name="product" class="java.lang.String"/>
+  </dataset>
+  <parameter name="LinesReport" class="java.lang.Object">
+    <defaultValueExpression><![CDATA["reports/order-lines.jasper"]]></defaultValueExpression>
+  </parameter>
+  <field name="customer" class="java.lang.String"/>
+  <field name="lines" class="java.util.List"/>
+  <variable name="CustomerTotal" class="java.math.BigDecimal" calculation="System"/>
+  <variable name="GrandTotal" class="java.math.BigDecimal" calculation="System"/>
+  <detail>
+    <band height="80">
+      <element kind="textField" x="0" y="0" width="555" height="20">
+        <expression><![CDATA["Customer " + $F{customer}]]></expression>
+      </element>
+      <element kind="subreport" x="0" y="20" width="555" height="20">
+        <expression><![CDATA[$P{LinesReport}]]></expression>
+        <dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRMapCollectionDataSource($F{lines})]]></dataSourceExpression>
+        <parameter name="Customer">
+          <expression><![CDATA[$F{customer}]]></expression>
+        </parameter>
+        <returnValue toVariable="CustomerTotal" subreportVariable="LineTotal"/>
+        <returnValue toVariable="GrandTotal" subreportVariable="LineTotal" calculation="Sum"/>
+      </element>
+      <element kind="textField" positionType="Float" x="0" y="40" width="555" height="20"
+               evaluationTime="Band">
+        <expression><![CDATA["Total " + $F{customer} + ": " + $V{CustomerTotal}]]></expression>
+      </element>
+      <element kind="component" positionType="Float" x="0" y="60" width="555" height="20">
+        <component kind="list">
+          <datasetRun subDataset="Lines">
+            <dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRMapCollectionDataSource($F{lines})]]></dataSourceExpression>
+            <parameter name="Customer">
+              <expression><![CDATA[$F{customer}]]></expression>
+            </parameter>
+          </datasetRun>
+          <contents height="20">
+            <element kind="textField" x="0" y="0" width="555" height="20">
+              <expression><![CDATA["Item " + $P{Customer} + " " + $F{product}]]></expression>
+            </element>
+          </contents>
+        </component>
+      </element>
+    </band>
+  </detail>
+  <summary height="20">
+    <element kind="textField" x="0" y="0" width="555" height="20">
+      <expression><![CDATA["Grand total: " + $V{GrandTotal}]]></expression>
+    </element>
+  </summary>
+</jasperReport>

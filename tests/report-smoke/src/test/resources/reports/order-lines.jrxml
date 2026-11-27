@@ -1,0 +1,18 @@
+<jasperReport name="SyntheticOrderLines" language="java"
+              pageWidth="555" pageHeight="842" columnWidth="555"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="10"/>
+  <parameter name="Customer" class="java.lang.String"/>
+  <field name="product" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <variable name="LineTotal" class="java.math.BigDecimal" calculation="Sum">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="555" height="20">
+        <expression><![CDATA["Line " + $P{Customer} + " " + $F{product} + ": " + $F{amount}]]></expression>
+      </element>
+    </band>
+  </detail>
+</jasperReport>

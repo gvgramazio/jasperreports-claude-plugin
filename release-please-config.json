@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.11.2/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "tag-separator": "--",
+  "bump-minor-pre-major": true,
+  "prerelease": true,
+  "pull-request-title-pattern": "chore: release${component} ${version}",
+  "pull-request-footer": "Before merging, close and reopen this PR so that the required checks run, and record the release acceptance evidence from docs/testing.md.",
+  "packages": {
+    ".": {
+      "component": "jasperreports",
+      "package-name": "jasperreports",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "plugins/jasperreports/.claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    }
+  }
+}

@@ -31,6 +31,7 @@ In a Claude Code session (v2.1.275 or later):
 | `/jasperreports:layout-pagination` | Fix clipped or overlapping text, split rules, page breaks, page numbers and empty-input pages |
 | `/jasperreports:subreports-datasets` | Wire subreports and dataset runs with packaged lookup, per-record data and return values |
 | `/jasperreports:tables-crosstabs` | Build and debug table and crosstab components, totals, empty cells and overflow |
+| `/jasperreports:styles-fonts` | Package JRTX styles, conditional styles and embedded font extensions |
 
 Describe the task naturally and Claude selects the matching skill, or invoke a
 skill explicitly. The `jasperreports:report-reviewer` agent performs bounded,

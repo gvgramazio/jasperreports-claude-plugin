@@ -1,0 +1,78 @@
+<jasperReport name="SyntheticSalesTable" language="java"
+              pageWidth="300" pageHeight="300" columnWidth="260"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="8"/>
+  <dataset name="Sales">
+    <field name="region" class="java.lang.String"/>
+    <field name="product" class="java.lang.String"/>
+    <field name="amount" class="java.math.BigDecimal"/>
+    <variable name="RegionTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="Region" calculation="Sum">
+      <expression><![CDATA[$F{amount}]]></expression>
+    </variable>
+    <variable name="Total" class="java.math.BigDecimal" calculation="Sum">
+      <expression><![CDATA[$F{amount}]]></expression>
+    </variable>
+    <group name="Region">
+      <expression><![CDATA[$F{region}]]></expression>
+    </group>
+  </dataset>
+  <parameter name="Rows" class="java.util.Collection"/>
+  <title height="60">
+    <element kind="component" x="0" y="0" width="260" height="60">
+      <component kind="table">
+        <datasetRun subDataset="Sales">
+          <dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRMapCollectionDataSource($P{Rows})]]></dataSourceExpression>
+        </datasetRun>
+        <column kind="single" width="130">
+          <columnHeader height="20">
+            <element kind="staticText" x="0" y="0" width="130" height="20">
+              <text><![CDATA[Product]]></text>
+            </element>
+          </columnHeader>
+          <groupFooter groupName="Region">
+            <cell height="20">
+              <element kind="textField" x="0" y="0" width="130" height="20">
+                <expression><![CDATA["Subtotal " + $F{region}]]></expression>
+              </element>
+            </cell>
+          </groupFooter>
+          <tableFooter height="20">
+            <element kind="staticText" x="0" y="0" width="130" height="20">
+              <text><![CDATA[Total]]></text>
+            </element>
+          </tableFooter>
+          <detailCell height="20">
+            <element kind="textField" x="0" y="0" width="130" height="20">
+              <expression><![CDATA[$F{region} + " " + $F{product}]]></expression>
+            </element>
+          </detailCell>
+        </column>
+        <column kind="single" width="130">
+          <columnHeader height="20">
+            <element kind="staticText" x="0" y="0" width="130" height="20">
+              <text><![CDATA[Amount]]></text>
+            </element>
+          </columnHeader>
+          <groupFooter groupName="Region">
+            <cell height="20">
+              <element kind="textField" x="0" y="0" width="130" height="20">
+                <expression><![CDATA["= " + $V{RegionTotal}]]></expression>
+              </element>
+            </cell>
+          </groupFooter>
+          <tableFooter height="20">
+            <element kind="textField" x="0" y="0" width="130" height="20">
+              <expression><![CDATA["= " + $V{Total}]]></expression>
+            </element>
+          </tableFooter>
+          <detailCell height="20">
+            <element kind="textField" x="0" y="0" width="130" height="20">
+              <expression><![CDATA["" + $F{amount}]]></expression>
+            </element>
+          </detailCell>
+        </column>
+      </component>
+    </element>
+  </title>
+</jasperReport>

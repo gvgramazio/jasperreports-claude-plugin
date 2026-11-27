@@ -26,7 +26,7 @@ large or selection is unreliable.
 | --- | --- | --- | --- |
 | data-sources | JDBC, beans/maps, CSV, XML, JSON/JSONQL; parameter binding | Null/empty inputs, fresh cursor per fill, injection-safe query | [Implemented](../plugins/jasperreports/skills/data-sources/SKILL.md) |
 | expressions-groups | Types, variables, evaluation/reset times, totals, sorting | Exact totals and group resets, BigDecimal and null cases | [Implemented](../plugins/jasperreports/skills/expressions-groups/SKILL.md) |
-| layout-pagination | Stretch/float, split rules, headers/footers, multi-column reports | Long text, exact page boundaries, no-data and large input | Proposed |
+| layout-pagination | Stretch/float, split rules, headers/footers, multi-column reports | Long text, exact page boundaries, no-data and large input | [Implemented](../plugins/jasperreports/skills/layout-pagination/SKILL.md) |
 | subreports-datasets | Parameters, dataset runs, resource paths and return values | Packaged-JAR lookup, independent cursors, missing resource failure | Proposed |
 | tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | Proposed |
 | styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | Proposed |

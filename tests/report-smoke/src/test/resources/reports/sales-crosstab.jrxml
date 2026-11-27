@@ -1,0 +1,75 @@
+<jasperReport name="SyntheticSalesCrosstab" language="java"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="8"/>
+  <field name="region" class="java.lang.String"/>
+  <field name="quarter" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <summary height="60">
+    <element kind="crosstab" x="0" y="0" width="555" height="60">
+      <dataset/>
+      <rowGroup name="Region" width="100" totalPosition="End">
+        <bucket class="java.lang.String">
+          <expression><![CDATA[$F{region}]]></expression>
+        </bucket>
+        <header>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA["Row " + $V{Region}]]></expression>
+          </element>
+        </header>
+        <totalHeader>
+          <element kind="staticText" x="0" y="0" width="100" height="20">
+            <text><![CDATA[Row total]]></text>
+          </element>
+        </totalHeader>
+      </rowGroup>
+      <columnGroup name="Quarter" height="20" totalPosition="End">
+        <bucket class="java.lang.String">
+          <expression><![CDATA[$F{quarter}]]></expression>
+        </bucket>
+        <header>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA["Column " + $V{Quarter}]]></expression>
+          </element>
+        </header>
+        <totalHeader>
+          <element kind="staticText" x="0" y="0" width="100" height="20">
+            <text><![CDATA[Column total]]></text>
+          </element>
+        </totalHeader>
+      </columnGroup>
+      <measure name="Amount" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{amount}]]></expression>
+      </measure>
+      <cell width="100" height="20">
+        <contents>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA[$V{Region} + " " + $V{Quarter} + ": " + $V{Amount}]]></expression>
+          </element>
+        </contents>
+      </cell>
+      <cell width="100" height="20" columnTotalGroup="Quarter">
+        <contents>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA[$V{Region} + " all quarters: " + $V{Amount}]]></expression>
+          </element>
+        </contents>
+      </cell>
+      <cell width="100" height="20" rowTotalGroup="Region">
+        <contents>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA["All regions " + $V{Quarter} + ": " + $V{Amount}]]></expression>
+          </element>
+        </contents>
+      </cell>
+      <cell width="100" height="20" rowTotalGroup="Region" columnTotalGroup="Quarter">
+        <contents>
+          <element kind="textField" x="0" y="0" width="100" height="20">
+            <expression><![CDATA["Grand total: " + $V{Amount}]]></expression>
+          </element>
+        </contents>
+      </cell>
+    </element>
+  </summary>
+</jasperReport>

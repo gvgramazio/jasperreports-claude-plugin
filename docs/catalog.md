@@ -28,7 +28,7 @@ large or selection is unreliable.
 | expressions-groups | Types, variables, evaluation/reset times, totals, sorting | Exact totals and group resets, BigDecimal and null cases | [Implemented](../plugins/jasperreports/skills/expressions-groups/SKILL.md) |
 | layout-pagination | Stretch/float, split rules, headers/footers, multi-column reports | Long text, exact page boundaries, no-data and large input | [Implemented](../plugins/jasperreports/skills/layout-pagination/SKILL.md) |
 | subreports-datasets | Parameters, dataset runs, resource paths and return values | Packaged-JAR lookup, independent cursors, missing resource failure | [Implemented](../plugins/jasperreports/skills/subreports-datasets/SKILL.md) |
-| tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | Proposed |
+| tables-crosstabs | Tabular components, measures, row/column groups | Empty groups, subtotals, multi-page output | [Implemented](../plugins/jasperreports/skills/tables-crosstabs/SKILL.md) |
 | styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | Proposed |
 | localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | Proposed |
 | charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | Proposed |

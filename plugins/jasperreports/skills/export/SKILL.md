@@ -19,9 +19,11 @@ or CSV escaping/null semantics.
    exporter via its supported input/output/configuration APIs. Check the
    version-matched API; do not reuse an old package import from memory.
 2. Add only needed modules at the engine's matching version. In 7.x the core
-   alone may not supply PDF, spreadsheet or chart support. For example the
-   tested 7.1.1 fixture uses `jasperreports-pdf` and
-   `net.sf.jasperreports.pdf.JRPdfExporter`; verify choices for other releases.
+   alone may not supply PDF, spreadsheet or chart support. The tested 7.1.1
+   fixture uses `jasperreports-pdf` and
+   `net.sf.jasperreports.pdf.JRPdfExporter` for PDF, and
+   `jasperreports-excel-poi` with `JRXlsxExporter` for XLSX; verify choices for
+   other releases.
 3. Keep format-specific choices scoped to the requested export path:
    - **PDF:** use appropriate packaged/embedded fonts, inspect glyph coverage,
      wrapping, pagination and image quality. PDF/A or PDF/UA requires a

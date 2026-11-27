@@ -29,11 +29,15 @@ Prerequisites: JDK 17+ and Maven 3.9+. This is a test project, not an applicatio
 mvn -B -ntp -f tests/report-smoke/pom.xml test
 ```
 
-The fixture pins JasperReports 7.1.1 with matching PDF and font modules. It uses original 7.x JRXML and synthetic map data, fixed locale/timezone and headless mode. It tests compilation, decimal totals, PDF text/page extraction with PDFBox, Unicode, empty/null/long input, two-page output, repeated fills with fresh cursors, HTML text, and rejection of an undeclared expression field.
+The fixture pins JasperReports 7.1.1 with matching PDF, font and Excel-POI modules, plus Apache POI 5.4.1 for independent XLSX parsing. It uses original 7.x JRXML and synthetic map data, fixed report locale, JVM/report timezone and headless mode. It tests compilation, decimal totals, PDF text/page extraction with PDFBox, Unicode, empty/null/long input, two-page output, repeated fills with fresh cursors, HTML text, XLSX sheet names, numeric amount cells, typed date cells, null/empty values and rows across a page boundary, and rejection of an undeclared expression field. PDF pagination remains unchanged; flow-oriented settings are scoped to the XLSX exporter.
 
 The [authored invoice](../tests/report-smoke/src/test/resources/reports/authored-invoice.jrxml) and [String-amount report](../tests/report-smoke/src/test/resources/reports/string-amount.jrxml) preserve reviewed templates returned by behavioral evaluations, with formatting, comments and synthetic UUID metadata normalized. Their tests check actual `BigDecimal` print values as well as independently parsed PDF text and page counts. The invoice covers repeated fills, null input and a zero total on empty input. The String-amount case reproduces the broken expression, preserves String callers when correcting it, and requires malformed numbers to remain visible as fill failures.
 
-It does not prove every skill is correct or cover XLSX, migration conversion, all 7.x releases, PDF accessibility, visual geometry or application deployment. Use a version matrix and independent output validators as those features grow. No database, GUI, credentials or production templates are involved. PDF output stays in memory; Maven results go under the test project's `target/`.
+It does not prove every skill is correct or cover migration conversion, all 7.x releases, PDF accessibility, visual geometry or application deployment. Use a version matrix and independent output validators as those features grow. No database, GUI, credentials or production templates are involved. PDF and XLSX output stays in memory; Maven results go under the test project's `target/`.
+
+### XLSX verification evidence
+
+Executed 2026-11-27 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports 7.1.1 and Apache POI 5.4.1 (the POI version pinned by the 7.1.1 release). Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml test`. Result: 10 tests passed; POI independently verified the named XLSX sheet, numeric decimal cells, date-formatted cell value, blank null amount/date, empty input and rows crossing a two-page report boundary. The supported Studio conversion, 6.21.3 source-runtime baseline and 7.1.1 target recompilation remain unverified; this fixture does not claim migration conversion coverage.
 
 ## 3. Claude behavioral evals
 

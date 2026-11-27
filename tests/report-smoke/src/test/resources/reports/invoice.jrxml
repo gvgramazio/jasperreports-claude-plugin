@@ -6,6 +6,7 @@
   <parameter name="Title" class="java.lang.String"/>
   <field name="label" class="java.lang.String"/>
   <field name="amount" class="java.math.BigDecimal"/>
+  <field name="invoiceDate" class="java.sql.Date"/>
   <variable name="Total" class="java.math.BigDecimal" calculation="Sum">
     <expression><![CDATA[$F{amount}]]></expression>
   </variable>
@@ -16,12 +17,16 @@
   </title>
   <detail>
     <band height="24" splitType="Stretch">
-      <element kind="textField" x="0" y="0" width="425" height="24" textAdjust="StretchHeight">
+      <element kind="textField" x="0" y="0" width="300" height="24" textAdjust="StretchHeight">
         <expression><![CDATA[$F{label} == null ? "(no label)" : $F{label}]]></expression>
       </element>
-      <element kind="textField" x="425" y="0" width="130" height="24"
+      <element kind="textField" x="300" y="0" width="125" height="24"
                hTextAlign="Right" blankWhenNull="true" pattern="0.00">
         <expression><![CDATA[$F{amount}]]></expression>
+      </element>
+      <element kind="textField" x="425" y="0" width="130" height="24"
+               blankWhenNull="true" pattern="yyyy-MM-dd">
+        <expression><![CDATA[$F{invoiceDate}]]></expression>
       </element>
     </band>
   </detail>

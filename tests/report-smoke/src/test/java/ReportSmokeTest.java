@@ -9,6 +9,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,13 +29,21 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.engine.export.HtmlExporter;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleHtmlExporterOutput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 import net.sf.jasperreports.pdf.JRPdfExporter;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -58,10 +68,18 @@ class ReportSmokeTest {
 
     @Test
     void rendersEmptyInputWithoutDetailAndWithZeroTotal() throws Exception {
-        String text = pdfText(fill(List.of()), 1);
+        JasperPrint print = fill(List.of());
+        String text = pdfText(print, 1);
         assertTrue(text.contains("Synthetic invoice"));
         assertTrue(text.contains("Total: 0.00"));
         assertFalse(text.contains("(no label)"));
+
+        try (XSSFWorkbook workbook = xlsxWorkbook(print)) {
+            XSSFSheet sheet = workbook.getSheet("Invoices");
+            assertEquals(1, workbook.getNumberOfSheets());
+            assertFalse(containsText(sheet, "(no label)"));
+            assertTrue(containsText(sheet, "Total: 0.00"));
+        }
     }
 
     @Test
@@ -85,6 +103,45 @@ class ReportSmokeTest {
             assertTrue(text.contains("Item-1"));
             assertTrue(text.contains("Item-50"));
             assertTrue(text.contains("Total: 50.00"));
+        }
+
+        try (XSSFWorkbook workbook = xlsxWorkbook(fill(rows))) {
+            assertEquals(1, workbook.getNumberOfSheets());
+            XSSFSheet sheet = workbook.getSheet("Invoices");
+            int previousRow = -1;
+            for (int index = 1; index <= 50; index++) {
+                Row item = findRowContaining(sheet, "Item-" + index);
+                assertTrue(item.getRowNum() > previousRow);
+                assertEquals(1.0, findAmountCell(item).getNumericCellValue(), 0.000001);
+                previousRow = item.getRowNum();
+            }
+        }
+    }
+
+    @Test
+    void exportsNumericAmountsAndDatesAsTypedXlsxCellsAndKeepsNullAmountsBlank()
+            throws Exception {
+        JasperPrint print = fill(List.of(row("Tea", "1.25"),
+                row(null, null), row("No date", "2.50", null)));
+
+        try (XSSFWorkbook workbook = xlsxWorkbook(print)) {
+            assertEquals(1, workbook.getNumberOfSheets());
+            XSSFSheet sheet = workbook.getSheet("Invoices");
+            Row tea = findRowContaining(sheet, "Tea");
+            Cell amount = findAmountCell(tea);
+            assertEquals(CellType.NUMERIC, amount.getCellType());
+            assertEquals(1.25, amount.getNumericCellValue(), 0.000001);
+
+            Cell date = findDateCell(tea);
+            assertEquals(CellType.NUMERIC, date.getCellType());
+            assertTrue(DateUtil.isCellDateFormatted(date));
+            assertEquals(LocalDate.of(2025, 1, 15),
+                    DateUtil.getLocalDateTime(date.getNumericCellValue()).toLocalDate());
+
+            Row nullAmount = findRowContaining(sheet, "(no label)");
+            assertBlank(nullAmount.getCell(amount.getColumnIndex()));
+            Row nullDate = findRowContaining(sheet, "No date");
+            assertBlank(nullDate.getCell(date.getColumnIndex()));
         }
     }
 
@@ -194,9 +251,14 @@ class ReportSmokeTest {
     }
 
     private static Map<String, ?> row(String label, String amount) {
+        return row(label, amount, Date.valueOf("2025-01-15"));
+    }
+
+    private static Map<String, ?> row(String label, String amount, Date invoiceDate) {
         Map<String, Object> row = new HashMap<>();
         row.put("label", label);
         row.put("amount", amount == null ? null : new BigDecimal(amount));
+        row.put("invoiceDate", invoiceDate);
         return row;
     }
 
@@ -223,5 +285,75 @@ class ReportSmokeTest {
             assertEquals(expectedPages, document.getNumberOfPages());
             return new PDFTextStripper().getText(document);
         }
+    }
+
+    private static XSSFWorkbook xlsxWorkbook(JasperPrint print) throws Exception {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        JRXlsxExporter exporter = new JRXlsxExporter();
+        SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+        configuration.setDetectCellType(true);
+        configuration.setOnePagePerSheet(false);
+        configuration.setRemoveEmptySpaceBetweenRows(true);
+        configuration.setRemoveEmptySpaceBetweenColumns(true);
+        configuration.setSheetNames(new String[] {"Invoices"});
+        exporter.setExporterInput(new SimpleExporterInput(print));
+        exporter.setConfiguration(configuration);
+        exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(output));
+        exporter.exportReport();
+        return new XSSFWorkbook(new ByteArrayInputStream(output.toByteArray()));
+    }
+
+    private static Row findRowContaining(XSSFSheet sheet, String value) {
+        for (Row row : sheet) {
+            if (containsText(row, value)) {
+                return row;
+            }
+        }
+        throw new AssertionError("No row contains: " + value);
+    }
+
+    private static boolean containsText(XSSFSheet sheet, String value) {
+        for (Row row : sheet) {
+            if (containsText(row, value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsText(Row row, String value) {
+        for (Cell cell : row) {
+            if (cell.getCellType() == CellType.STRING
+                    && value.equals(cell.getStringCellValue())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Cell findAmountCell(Row row) {
+        for (Cell cell : row) {
+            if (cell.getCellType() == CellType.NUMERIC
+                    && !DateUtil.isCellDateFormatted(cell)) {
+                return cell;
+            }
+        }
+        throw new AssertionError("No numeric amount cell in row " + row.getRowNum());
+    }
+
+    private static Cell findDateCell(Row row) {
+        for (Cell cell : row) {
+            if (cell.getCellType() == CellType.NUMERIC
+                    && DateUtil.isCellDateFormatted(cell)) {
+                return cell;
+            }
+        }
+        throw new AssertionError("No date cell in row " + row.getRowNum());
+    }
+
+    private static void assertBlank(Cell cell) {
+        assertTrue(cell == null || cell.getCellType() == CellType.BLANK
+                || (cell.getCellType() == CellType.STRING && cell.getStringCellValue().isEmpty()),
+                "Expected a blank cell");
     }
 }

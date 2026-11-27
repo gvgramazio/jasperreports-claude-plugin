@@ -10,6 +10,7 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jasperreports.version>7.1.1</jasperreports.version>
+    <apache.poi.version>5.4.1</apache.poi.version>
   </properties>
   <dependencies>
     <dependency>
@@ -28,6 +29,18 @@
       <groupId>net.sf.jasperreports</groupId>
       <artifactId>jasperreports-fonts</artifactId>
       <version>${jasperreports.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.jasperreports</groupId>
+      <artifactId>jasperreports-excel-poi</artifactId>
+      <version>${jasperreports.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${apache.poi.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -57,6 +70,7 @@
         <configuration>
           <systemPropertyVariables>
             <java.awt.headless>true</java.awt.headless>
+            <user.timezone>UTC</user.timezone>
           </systemPropertyVariables>
         </configuration>
       </plugin>

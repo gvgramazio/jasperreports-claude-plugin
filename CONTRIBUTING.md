@@ -3,11 +3,8 @@
 ## Workflow
 
 1. Open a bug report or skill proposal with an observable outcome.
-2. Branch from the current default branch: `feat/<topic>`, `fix/<topic>`,
-   or `docs/<topic>`. The current repository uses `master`; do not silently
-   rename it. `main` is also compatible with the CI configuration.
-3. Keep one coherent feature/fix per PR. Add original instructions, relevant
-   fixtures/evals, and update documentation in the same PR.
+2. Branch from the current default branch: `feat/<topic>`, `fix/<topic>`, or `docs/<topic>`. The current repository uses `master`; do not silently rename it. `main` is also compatible with the CI configuration.
+3. Keep one coherent feature/fix per PR. Add original instructions, relevant fixtures/evals, and update documentation in the same PR.
 4. Run the relevant checks in [testing](docs/testing.md) and complete the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Explain skipped checks, failures and remaining gaps; include sanitized commands and results when needed rather than repeating passing CI output.
 5. Request review, resolve feedback, and squash merge after required checks.
 
@@ -35,16 +32,10 @@ Keep each prose paragraph on one physical line, including commit bodies and foot
 - Ask for missing behavior decisions instead of inventing report requirements.
 - Keep compile, fill, export, and visual inspection distinct.
 - Use synthetic data; never include secrets, production reports or personal data.
-- Add behavioral positive, edge/failure and non-trigger cases. A keyword or
-  file-presence check alone does not establish skill correctness.
+- Add behavioral positive, edge/failure and non-trigger cases. A keyword or file-presence check alone does not establish skill correctness.
 - Keep instructions short enough to load only what the task needs.
-- Link to upstream documentation; do not copy upstream source/manuals into
-  this MIT-licensed plugin without appropriate permission and licensing.
+- Link to upstream documentation; do not copy upstream source/manuals into this MIT-licensed plugin without appropriate permission and licensing.
 
 ## Releases
 
-Use SemVer for the plugin, independently of the JasperReports dependency.
-Update the manifest and [changelog](CHANGELOG.md) in a release PR. Complete
-the release gates in [testing](docs/testing.md), squash merge, tag the reviewed
-commit `vX.Y.Z`, and publish a GitHub release with tested versions and limitations.
-No automated publishing or privileged release workflow is enabled initially.
+Use SemVer for the plugin, independently of the JasperReports dependency. Update the manifest and [changelog](CHANGELOG.md) in a release PR. Complete the release gates in [testing](docs/testing.md), squash merge, tag the reviewed commit `vX.Y.Z`, and publish a GitHub release with tested versions and limitations. No automated publishing or privileged release workflow is enabled initially.

@@ -17,7 +17,12 @@ Related issue and the behavior this change introduces or fixes:
 - [ ] Documentation and catalog updated
 - [ ] No secrets, production fixtures or unlicensed upstream copies
 
-Commands, actual results, and remaining rendering/platform gaps:
+<!--
+Optional validation notes: explain gaps, skipped or inapplicable checks, or
+rendering/platform limitations. Include commands and results only when needed to
+clarify these exceptions. No explanation is needed for passing checklist items,
+and CI output does not need to be repeated here.
+-->
 
 ## Compatibility
 

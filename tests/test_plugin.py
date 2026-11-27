@@ -216,6 +216,8 @@ class PluginTests(unittest.TestCase):
                         if rule["type"] == "required_status_checks")
         jobs = set()
         for path in (ROOT / ".github/workflows").glob("*.yml"):
+            if path.name == "release.yml":
+                continue
             # BaseLoader preserves "on" as a string rather than YAML 1.1's boolean.
             workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
             permissions = workflow["permissions"]
@@ -232,6 +234,31 @@ class PluginTests(unittest.TestCase):
         self.assertTrue({check["context"] for check in required} <= jobs)
         self.assertTrue({"pr-title", "commitlint"} <=
                         {check["context"] for check in required})
+
+    def test_release_workflow_scopes_write_access_to_a_pinned_action(self):
+        workflow = yaml.load((ROOT / ".github/workflows/release.yml").read_text(),
+                             Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"], {"push": {"branches": ["master"]}})
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["jobs"]), {"release-please"})
+        job = workflow["jobs"]["release-please"]
+        self.assertEqual(job["permissions"], {"contents": "write", "issues": "write",
+                                              "pull-requests": "write"})
+        self.assertEqual(len(job["steps"]), 1)
+        self.assertRegex(job["steps"][0]["uses"],
+                         r"^googleapis/release-please-action@[0-9a-f]{40}$")
+
+    def test_release_manifest_matches_plugin_version(self):
+        config = json.loads((ROOT / "release-please-config.json").read_text())
+        manifest = json.loads((ROOT / ".release-please-manifest.json").read_text())
+        plugin = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        self.assertEqual(set(manifest), set(config["packages"]))
+        self.assertEqual(manifest["."], plugin["version"])
+        self.assertEqual(config["packages"]["."]["component"], plugin["name"])
+        self.assertIn({"type": "json", "path": "plugins/jasperreports/.claude-plugin/plugin.json",
+                       "jsonpath": "$.version"}, config["packages"]["."]["extra-files"])
+        self.assertNotIn("version", marketplace["plugins"][0])
 
     def test_commit_checks_run_for_new_and_updated_pull_requests(self):
         workflow = yaml.load((ROOT / ".github/workflows/pr-title.yml").read_text(),

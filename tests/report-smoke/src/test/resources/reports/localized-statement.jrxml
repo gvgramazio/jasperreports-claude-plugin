@@ -1,0 +1,35 @@
+<jasperReport name="SyntheticLocalizedStatement" language="java"
+              pageWidth="300" pageHeight="200" columnWidth="260"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              resourceBundle="i18n/statement">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="9"/>
+  <style name="Label" hTextAlign="Left">
+    <conditionalStyle hTextAlign="Right">
+      <conditionExpression><![CDATA["ar".equals($P{REPORT_LOCALE}.getLanguage())]]></conditionExpression>
+    </conditionalStyle>
+  </style>
+  <field name="name" class="java.lang.String"/>
+  <field name="postedAt" class="java.util.Date"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <title height="40">
+    <element kind="textField" x="0" y="0" width="260" height="20" style="Label">
+      <expression><![CDATA[$R{title}]]></expression>
+    </element>
+    <element kind="textField" x="0" y="20" width="260" height="20" style="Label">
+      <expression><![CDATA[$R{balance}]]></expression>
+    </element>
+  </title>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="100" height="20">
+        <expression><![CDATA[msg($R{greeting}, $F{name})]]></expression>
+      </element>
+      <element kind="textField" x="100" y="0" width="90" height="20" pattern="dd MMM yyyy HH:mm">
+        <expression><![CDATA[$F{postedAt}]]></expression>
+      </element>
+      <element kind="textField" x="190" y="0" width="70" height="20" pattern="#,##0.00" hTextAlign="Right">
+        <expression><![CDATA[$F{amount}]]></expression>
+      </element>
+    </band>
+  </detail>
+</jasperReport>

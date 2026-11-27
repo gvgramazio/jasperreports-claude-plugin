@@ -116,6 +116,14 @@ Record evidence in the PR/release rather than claiming tests from file presence.
 
 A release that does not meet every gate is published as a GitHub prerelease. Its release PR lists the gates that were not met and links the targeted evidence below instead; the release notes must say that it is not behaviorally certified.
 
+## Targeted validation of issue #26
+
+The Java integration runtime tests passed on JasperReports Library 7.1.1 and Temurin Java 17. They create a temporary JAR containing the existing synthetic invoice JRXML, load the resource through a JAR class loader, verify one cached compilation under concurrent access, and run independent fills concurrently against that cached report. A second test verifies that a PDF write failure surfaces as the 7.1.1 `ExceptionConverter` and that the caller-owned output stream closes. The fixture tests resource packaging and report integration, not the complete application deployment artifact. Export cancellation guidance is source/API-verified; cancellation itself was not runtime-tested.
+
+Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml test`. Result: 75 tests passed, including both Java integration tests. The plugin structural suite (`<session Python> -m unittest discover -s tests`) passed all 15 tests. `claude plugin validate --strict ./plugins/jasperreports` passed with a non-blocking missing-icon warning.
+
+The three `java-integration-*` Claude eval cases ran with Claude Code 2.1.332, `claude-opus-5-5`, the default judge model, no baseline and threshold 1.0. All cases passed their final runs with 3–0 judge votes. The service case initially timed out while the model attempted repository inspection; its prompt now explicitly limits the task to guidance and disables repository tools, and its rerun passed. Aggregate API-equivalent usage across all attempts was about $0.56, within the $0.90 cap. These are targeted one-run evals, not the three-run release gate.
+
 ## Targeted validation of issue #37
 
 The hardening skill was checked against the JasperReports 7.1.1 source and configuration reference. Four runtime tests passed: the deployed default values for seven security properties; an enabled Groovy expression class filter rejecting an unlisted synthetic result class; a context with raw query clauses disabled rejecting `$P!{...}` against an in-memory H2 connection; and the URL whitelist rejecting an unlisted reserved remote URL before any fetch. This does not establish a sandbox, arbitrary Java-expression confinement, broad filesystem isolation, or complete SSRF protection. Source metadata declares `net.sf.jasperreports.query.parameter.clause.enabled` since 7.0.7, while `changes.txt` lists the feature under 7.0.8; the skill records the discrepancy and advises checking the exact target release.

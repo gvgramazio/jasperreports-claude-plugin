@@ -6,7 +6,7 @@
 2. Branch from the current default branch: `feat/<topic>`, `fix/<topic>`, or `docs/<topic>`. The current repository uses `master`; do not silently rename it. `main` is also compatible with the CI configuration.
 3. Keep one coherent feature/fix per PR. Add original instructions, relevant fixtures/evals, and update documentation in the same PR.
 4. Run the relevant checks in [testing](docs/testing.md) and complete the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Explain skipped checks, failures and remaining gaps; include sanitized commands and results when needed rather than repeating passing CI output.
-5. Request review, resolve feedback, and squash merge after required checks.
+5. Request review, resolve feedback, and rebase merge after required checks. Rebase merging keeps every commit, so each must be atomic and valid on its own.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
@@ -20,7 +20,7 @@ feat!: drop a previously supported report dialect
 
 Allowed types: `feat`, `fix`, `docs`, `test`, `ci`, `chore`, `refactor`, `perf`, `build`, `revert`, `style`. Use a lowercase kebab-case scope when present. For breaking changes, use `!` and describe the change in a `BREAKING CHANGE:` footer.
 
-CI validates PR titles because the squash title becomes the commit subject. CI also checks every individual PR commit with commitlint, including commits that commitlint normally ignores by default. It enforces a 100-character header limit, subject-case restrictions and no final period; body and footer line-length limits are disabled.
+CI validates PR titles, which summarize the change in the same format. CI also checks every individual PR commit with commitlint, because rebase merging lands each one on `master`, including commits that commitlint normally ignores by default. It enforces a 100-character header limit, subject-case restrictions and no final period; body and footer line-length limits are disabled.
 
 Keep each prose paragraph on one physical line, including commit bodies and footers. Use blank lines for new paragraphs and editor soft wrapping for display; do not insert newlines to fit a column width. Preserve line breaks required by Markdown structure or code. Commit messages must also follow the wording and privacy instructions in [CLAUDE.md](CLAUDE.md); those instructions require human review.
 

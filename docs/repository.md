@@ -10,8 +10,7 @@ by writing this checkout. A maintainer must publish the files and apply settings
    later. CI supports both; the ruleset selects `~DEFAULT_BRANCH`.
 2. Enable Issues, Discussions if useful, private vulnerability reporting, and
    dependency alerts where the repository plan supports them.
-3. Under pull-request settings, enable **squash merging only**, use the PR title
-   as the squash subject, and enable automatic deletion of merged topic branches.
+3. Under pull-request settings, enable **rebase merging only** so that each atomic commit reaches `master` unchanged, and enable automatic deletion of merged topic branches.
 4. Publish the workflows, open a bootstrap PR and run CI so the check contexts
    `structural`, `report-smoke`, `plugin-install`, `pr-title` and `commitlint` are registered.
 5. Create/import a branch ruleset using the
@@ -38,8 +37,7 @@ depends on visibility and plan. Review the rules against the actual repository.
 
 - Runs structural tests, a Java 17 / JasperReports 7.1.1 runtime fixture, and strict validation plus an isolated marketplace install with a pinned Claude Code CLI.
 - Validates PR titles and every individual PR commit, including fork PRs.
-- Uses the PR title as the squash subject when configured; a maintainer must
-  verify the proposed squash message, which GitHub allows them to edit.
+- Checks every commit because rebase merging puts each one on `master` unchanged; the PR title is checked separately and is not used as a commit subject.
 - Uses a read-only GitHub token, no additional secrets, and no
   `pull_request_target`.
 - Does not call Claude models, authenticate to a provider or publish eval output automatically.
@@ -61,5 +59,5 @@ by one skill or tightly coupled feature per PR. Thereafter:
 1. A skill proposal issue with clear acceptance criteria.
 2. A Conventional Commit topic branch and PR.
 3. Deterministic tests plus approved Claude eval evidence.
-4. Review and squash merge.
+4. Review and rebase merge.
 5. A release PR with manifest/changelog update and tested-version matrix.

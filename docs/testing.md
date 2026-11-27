@@ -97,6 +97,10 @@ The initial evals intentionally grant only read/skill tools. They test version-a
 
 Record evidence in the PR/release rather than claiming tests from file presence. Until Claude evaluations/loading and rendering are checked, treat the plugin as an initial scaffold, not a behaviorally certified release.
 
+## Targeted validation of issue #23
+
+Executed November 27, 2026 with Claude Code 2.1.332, `claude-opus-5-5`, the default judge model, JasperReports Library 7.1.1, Maven 3.9.11 and Temurin Java 17. The `localization-two-locales`, `localization-default-leak` and `localization-near-miss` cases ran once with the plugin, no baseline and threshold 1.0. Both positive and edge runs invoked `jasperreports:localization` and the near miss made no skill call; all three cases passed 3–0. API-equivalent usage was about $0.53. Expected separators and Arabic digits come from the locale data of the pinned JDK and can differ on other JDKs. The runtime tests check printed text, run direction and alignment and the extracted PDF text; no rendered right-to-left page was inspected visually. This is targeted evidence, not the three-run release gate.
+
 ## Targeted validation of issue #22
 
 Executed November 27, 2026 with Claude Code 2.1.332, `claude-opus-5-5`, the default judge model, JasperReports Library 7.1.1, Maven 3.9.11 and Temurin Java 17. The `styles-fonts-glyphs`, `styles-fonts-missing-font` and `styles-fonts-near-miss` cases ran once with the plugin, no baseline and threshold 1.0. Both positive and edge runs invoked `jasperreports:styles-fonts` and the near miss made no skill call; all three cases passed 3–0. API-equivalent usage was about $0.40. The runtime tests run headless on macOS with the DejaVu fonts from `jasperreports-fonts` and a custom extension that reuses them; no Linux container, licensed corporate font or export other than PDF was tested. This is targeted evidence, not the three-run release gate.

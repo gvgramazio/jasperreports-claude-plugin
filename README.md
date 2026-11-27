@@ -6,7 +6,7 @@ and IO are distinct products; this plugin does not imply support for their APIs.
 
 ## Status
 
-Version `0.1.0` is an initial, Code-first release. Skills are portable instructions;
+This is a Code-first preview; see the [changelog](CHANGELOG.md) for the current version. Skills are portable instructions;
 chat and Cowork support is not yet verified. The runtime fixture pins
 JasperReports **7.1.1** and Java **17**; this is not a claim that every 7.x version
 has been tested. Migration guidance covers the 6.x/7.x boundary.

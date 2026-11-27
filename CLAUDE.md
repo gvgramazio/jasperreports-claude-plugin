@@ -59,4 +59,4 @@ Obtain approval before billable model evaluations. Use authorized synthetic inpu
 
 ## Releases and hosted settings
 
-Treat releases, repository visibility and hosted branch rules as explicit maintainer actions. Version metadata controls cached plugin updates; do not rename the plugin or publish a release as an incidental fix. Files under [.github/](.github/) describe automation and proposed governance, not proof that GitHub has enabled it; consult the [repository guide](docs/repository.md).
+Treat releases, repository visibility and hosted branch rules as explicit maintainer actions. Version metadata controls cached plugin updates; do not rename the plugin or publish a release as an incidental fix. Do not edit the plugin version or changelog by hand; release-please derives them from Conventional Commits, as described in [CONTRIBUTING.md](CONTRIBUTING.md#releases). Files under [.github/](.github/) describe automation and proposed governance, not proof that GitHub has enabled it; consult the [repository guide](docs/repository.md).

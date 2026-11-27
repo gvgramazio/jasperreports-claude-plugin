@@ -27,7 +27,8 @@ by writing this checkout. A maintainer must publish the files and apply settings
    `evaluation`, `compatibility`, `good first issue` and `blocked`.
    Issue templates do not presume those labels already exist.
 9. Confirm [CODEOWNERS](../.github/CODEOWNERS) resolves to an owner with write access.
-10. Create the first skill-roadmap issues from [the catalog](catalog.md).
+10. Under **Settings → Actions → General → Workflow permissions**, keep the default read-only token and enable **Allow GitHub Actions to create and approve pull requests**, so that the release workflow can open release PRs.
+11. Create the first skill-roadmap issues from [the catalog](catalog.md).
 
 The ruleset JSON is a proposed GitHub configuration, not a locally enforceable
 policy or an assertion that the API has accepted it. Branch protection availability
@@ -38,8 +39,7 @@ depends on visibility and plan. Review the rules against the actual repository.
 - Runs structural tests, a Java 17 / JasperReports 7.1.1 runtime fixture, and strict validation plus an isolated marketplace install with a pinned Claude Code CLI.
 - Validates PR titles and every individual PR commit, including fork PRs.
 - Checks every commit because rebase merging puts each one on `master` unchanged; the PR title is checked separately and is not used as a commit subject.
-- Uses a read-only GitHub token, no additional secrets, and no
-  `pull_request_target`.
+- Uses a read-only GitHub token, no additional secrets, and no `pull_request_target`. The only exception is the release job, which runs on pushes to `master`, pins its action to a commit and has write access to contents, issues and pull requests, using the default `GITHUB_TOKEN` to maintain the release PR, tags and GitHub releases.
 - Does not call Claude models, authenticate to a provider or publish eval output automatically.
 - Does not execute production templates or connect databases.
 - Dependabot proposes dependency/action updates; it does not auto-merge them.
@@ -60,4 +60,4 @@ by one skill or tightly coupled feature per PR. Thereafter:
 2. A Conventional Commit topic branch and PR.
 3. Deterministic tests plus approved Claude eval evidence.
 4. Review and rebase merge.
-5. A release PR with manifest/changelog update and tested-version matrix.
+5. The release PR maintained by release-please, merged after the release gates as described in [CONTRIBUTING.md](../CONTRIBUTING.md#releases).

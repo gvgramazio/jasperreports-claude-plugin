@@ -38,4 +38,15 @@ Keep each prose paragraph on one physical line, including commit bodies and foot
 
 ## Releases
 
-Use SemVer for the plugin, independently of the JasperReports dependency. Update the manifest and [changelog](CHANGELOG.md) in a release PR. Complete the release gates in [testing](docs/testing.md), squash merge, tag the reviewed commit `vX.Y.Z`, and publish a GitHub release with tested versions and limitations. No automated publishing or privileged release workflow is enabled initially.
+The plugin uses SemVer, independently of the JasperReports dependency, and its version lives only in `plugins/jasperreports/.claude-plugin/plugin.json`; the marketplace entry sets none. Claude Code compares that version to decide whether an installed copy is stale, so `claude plugin update` ignores new commits until it changes.
+
+The [release workflow](.github/workflows/release.yml) runs release-please on every push to `master`. It opens or updates a release PR titled `chore: release jasperreports <version>` that bumps `plugin.json` and [`.release-please-manifest.json`](.release-please-manifest.json) and adds a [changelog](CHANGELOG.md) entry from the `feat` and `fix` commits since the last release. `feat` bumps the minor version and `fix` the patch version; while the plugin is below 1.0.0, a breaking change also bumps only the minor version. Other commit types are omitted from the changelog and do not trigger a release.
+
+To release:
+
+1. Close and reopen the release PR. It is created with the default `GITHUB_TOKEN`, whose events do not start workflows, so the required checks run only after a maintainer reopens it. Do this again whenever release-please updates the PR.
+2. Complete the [release acceptance](docs/testing.md#release-acceptance) gates and record the evidence, the tested JasperReports, Java and Claude Code versions and the known limitations on the PR.
+3. Rebase merge the PR. The workflow then tags the merge commit `jasperreports--v<version>`, the format `claude plugin tag` uses and plugin dependency ranges resolve, and creates a GitHub prerelease from the changelog entry.
+4. Add the tested versions and limitations to the GitHub release notes, and check that `claude plugin update jasperreports@jasperreports-tools` picks up the new version in a clean profile.
+
+Releases are marked as prereleases until a release passes the full acceptance gate; then set `prerelease` to `false` in [release-please-config.json](release-please-config.json). To force a version, such as 1.0.0, add a `Release-As: <version>` footer to a commit.

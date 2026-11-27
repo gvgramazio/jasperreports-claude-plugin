@@ -57,6 +57,7 @@ root. Validate the plugin and marketplace as described in [testing](docs/testing
 | `/jasperreports:tables-crosstabs` | Build and debug table and crosstab components, totals, empty cells and overflow |
 | `/jasperreports:styles-fonts` | Package JRTX styles, conditional styles and embedded font extensions |
 | `/jasperreports:localization` | Localize labels, dates, numbers, time zones and right-to-left text |
+| `/jasperreports:charts` | Build charts with the charts module and verify series against totals |
 
 Describe the task naturally to let Claude select a skill, or invoke it explicitly.
 For example: "Fix this JRXML compilation error without changing the report layout."

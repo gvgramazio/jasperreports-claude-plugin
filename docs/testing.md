@@ -83,6 +83,10 @@ The initial evals intentionally grant only read/skill tools. They test version-a
 
 Record evidence in the PR/release rather than claiming tests from file presence. Until Claude evaluations/loading and rendering are checked, treat the plugin as an initial scaffold, not a behaviorally certified release.
 
+## Targeted validation of issue #15
+
+Executed November 27, 2026 with Claude Code 2.1.332 and `claude-opus-5-5`. The `export-formats`, `export-compliance` and `export-near-miss` cases each passed once with the plugin, no baseline, threshold 1.0 and local-only reports. Both positive/edge cases invoked `jasperreports:export`; the near miss made no skill call. The compliance outcome passed by a 2–1 judge vote; the other outcome votes were unanimous. Total API-equivalent usage including judges was $0.4026396; subscription authentication consumes plan usage. This is targeted evidence, not the three-run release gate, and does not establish a baseline improvement. The deterministic XLSX and PDF tests above are separate from these guidance-only evals. Visual XLSX/PDF inspection and PDF/A or PDF/UA conformance validation were not performed.
+
 ## Targeted validation of issues #11–#14
 
 Executed November 26, 2026 with Claude Code 2.1.332, `claude-opus-5-5`, JasperReports Library 7.1.1, Maven 3.9.11, and Temurin Java 17 plus the locally installed Oracle Java 25. Every listed eval case has one successful with-plugin run, `--ablation none`, and strict score threshold 1.0; this is targeted evidence, not the three-run release gate. The aggregate list-price estimate was $1.7509888, including judges, earlier timeouts and retries; Pro authentication consumes plan usage, and the estimate is not an additional bill.

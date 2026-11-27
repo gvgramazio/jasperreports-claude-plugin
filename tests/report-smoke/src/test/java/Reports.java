@@ -2,8 +2,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,5 +91,29 @@ final class Reports {
             cause = cause.getCause();
         }
         return cause;
+    }
+
+    static String failureWithoutModule(String jarPrefix, String className, String method, byte[] input) throws Exception {
+        List<URL> urls = new ArrayList<>();
+        String classPath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
+        for (String entry : classPath.split(File.pathSeparator)) {
+            if (!new File(entry).getName().startsWith(jarPrefix)) {
+                urls.add(new File(entry).toURI().toURL());
+            }
+        }
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try (URLClassLoader loader = new URLClassLoader(urls.toArray(new URL[0]), ClassLoader.getPlatformClassLoader())) {
+            thread.setContextClassLoader(loader);
+            try {
+                loader.loadClass(className).getMethod(method, InputStream.class).invoke(null, new ByteArrayInputStream(input));
+                throw new AssertionError("Expected a failure without " + jarPrefix);
+            } catch (InvocationTargetException e) {
+                // Read the message while the isolated loader is open; JasperReports resolves it lazily.
+                return rootCause(e.getCause()).getMessage();
+            }
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 }

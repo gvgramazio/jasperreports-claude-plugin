@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="ShippingLabel" pageWidth="420" pageHeight="595" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5b0f3a0e-2c1d-4a77-9a54-8f6a3d2e7c11">
+	<parameter name="Logo" class="java.lang.String">
+		<defaultValueExpression><![CDATA["images/logo.png"]]></defaultValueExpression>
+	</parameter>
+	<field name="sku" class="java.lang.String"/>
+	<field name="trackingUrl" class="java.lang.String"/>
+	<title height="40">
+		<element kind="image" uuid="0c3e8a51-7a4b-4c1f-8d2e-1f6b9a3c5d01" x="0" y="0" width="120" height="40">
+			<expression><![CDATA[$P{Logo}]]></expression>
+		</element>
+	</title>
+	<detail>
+		<band height="130">
+			<element kind="component" uuid="2a7d4c90-5e3b-4f8a-b1c6-3d9e0f2a4b12" x="0" y="10" width="240" height="50">
+				<component kind="barcode4j:Code128" moduleWidth="1.0" textPosition="none">
+					<codeExpression><![CDATA[$F{sku}]]></codeExpression>
+				</component>
+			</element>
+			<element kind="component" uuid="7e1b5f23-9c4d-4a6e-8f0b-2c5d7a9e1f34" x="260" y="10" width="110" height="110">
+				<component kind="barcode4j:QRCode" margin="2" errorCorrectionLevel="M">
+					<codeExpression><![CDATA[$F{trackingUrl}]]></codeExpression>
+				</component>
+			</element>
+			<element kind="textField" uuid="4f8c2d61-3b7a-4e9d-a5c0-6e1f8b3d2a45" x="0" y="70" width="240" height="20">
+				<expression><![CDATA["SKU " + $F{sku}]]></expression>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

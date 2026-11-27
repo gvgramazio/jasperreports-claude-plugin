@@ -5,13 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,27 +83,7 @@ class ChartsTest {
     }
 
     private static String withoutChartsModule(String className, String method, byte[] input) throws Exception {
-        List<URL> urls = new ArrayList<>();
-        String classPath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-        for (String entry : classPath.split(File.pathSeparator)) {
-            if (!new File(entry).getName().startsWith("jasperreports-charts-")) {
-                urls.add(new File(entry).toURI().toURL());
-            }
-        }
-        Thread thread = Thread.currentThread();
-        ClassLoader previous = thread.getContextClassLoader();
-        try (URLClassLoader loader = new URLClassLoader(urls.toArray(new URL[0]), ClassLoader.getPlatformClassLoader())) {
-            thread.setContextClassLoader(loader);
-            try {
-                loader.loadClass(className).getMethod(method, java.io.InputStream.class).invoke(null, new ByteArrayInputStream(input));
-                throw new AssertionError("Expected a failure without jasperreports-charts");
-            } catch (InvocationTargetException e) {
-                // Read the message while the isolated loader is open; JasperReports resolves it lazily.
-                return Reports.rootCause(e.getCause()).getMessage();
-            }
-        } finally {
-            thread.setContextClassLoader(previous);
-        }
+        return Reports.failureWithoutModule("jasperreports-charts-", className, method, input);
     }
 
     private static JasperPrint fill(JasperReport report, List<Map<String, ?>> sales) throws Exception {

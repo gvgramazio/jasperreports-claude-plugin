@@ -39,6 +39,12 @@
     </dependency>
     <dependency>
       <groupId>net.sf.jasperreports</groupId>
+      <artifactId>jasperreports-barcode4j</artifactId>
+      <version>${jasperreports.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.jasperreports</groupId>
       <artifactId>jasperreports-excel-poi</artifactId>
       <version>${jasperreports.version}</version>
       <scope>test</scope>

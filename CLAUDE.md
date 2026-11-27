@@ -42,7 +42,7 @@ Use the setup instructions in [docs/testing.md](docs/testing.md), then run the s
 | --- | --- |
 | Documentation and repository/plugin structure | `.venv/bin/python -m unittest discover -s tests -v` |
 | Report runtime fixtures or dependencies | `mvn -B -ntp -f tests/report-smoke/pom.xml test` |
-| Plugin packaging or manifests | `claude plugin validate --strict ./plugins/jasperreports` and `claude plugin validate --strict .`, followed by an isolated marketplace install |
+| Plugin packaging or manifests | `npm ci --prefix tests/plugin-install` once, then `python3 tests/plugin-install/check_install.py` (strict validation of plugin and marketplace, isolated install and inventory check) |
 | Commit policy | The commitlint configuration and checks documented in [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 Keep repository checks, native plugin validation, deterministic report tests, model-driven evals and visual/conformance inspection as separate evidence. Never claim a check passed because its fixture or definition exists.

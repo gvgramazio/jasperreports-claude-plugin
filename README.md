@@ -51,6 +51,7 @@ root. Validate the plugin and marketplace as described in [testing](docs/testing
 | `/jasperreports:export` | Configure PDF, XLSX, HTML, CSV, and other requested exports |
 | `/jasperreports:migrate` | Plan and validate engine, template, and dependency migration |
 | `/jasperreports:data-sources` | Connect JDBC, bean, Map, CSV, XML, and JSON data with safe query parameters |
+| `/jasperreports:expressions-groups` | Calculate typed totals, group subtotals, and evaluation and reset times |
 
 Describe the task naturally to let Claude select a skill, or invoke it explicitly.
 For example: "Fix this JRXML compilation error without changing the report layout."

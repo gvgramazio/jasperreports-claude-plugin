@@ -27,6 +27,7 @@ In a Claude Code session (v2.1.275 or later):
 | `/jasperreports:export` | Configure PDF, XLSX, HTML, CSV, and other requested exports |
 | `/jasperreports:migrate` | Plan and validate engine, template, and dependency migration |
 | `/jasperreports:data-sources` | Connect JDBC, bean, Map, CSV, XML, and JSON data with safe query parameters |
+| `/jasperreports:expressions-groups` | Calculate typed totals, group subtotals, and evaluation and reset times |
 
 Describe the task naturally and Claude selects the matching skill, or invoke a
 skill explicitly. The `jasperreports:report-reviewer` agent performs bounded,

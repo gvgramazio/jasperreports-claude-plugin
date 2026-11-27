@@ -1,0 +1,5 @@
+<jasperTemplate>
+  <style name="Base" fontName="DejaVu Sans" fontSize="9"/>
+  <style name="Label" style="Base" bold="true" forecolor="#1F3A5F"/>
+  <style name="Amount" style="Base" hTextAlign="Right"/>
+</jasperTemplate>

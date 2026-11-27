@@ -1,0 +1,22 @@
+<jasperReport name="SyntheticStyledLabels" language="java"
+              pageWidth="300" pageHeight="200" columnWidth="260"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+  <template><![CDATA["styles/labels.jrtx"]]></template>
+  <style name="Signed" style="Amount">
+    <conditionalStyle forecolor="#CC0000">
+      <conditionExpression><![CDATA[$F{amount}.signum() < 0]]></conditionExpression>
+    </conditionalStyle>
+  </style>
+  <field name="label" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="160" height="20" style="Label">
+        <expression><![CDATA[$F{label}]]></expression>
+      </element>
+      <element kind="textField" x="160" y="0" width="100" height="20" style="Signed">
+        <expression><![CDATA[$F{amount}]]></expression>
+      </element>
+    </band>
+  </detail>
+</jasperReport>

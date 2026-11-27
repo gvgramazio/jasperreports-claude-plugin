@@ -32,7 +32,7 @@ large or selection is unreliable.
 | styles-fonts | JRTX, conditional styles, font extensions and embedding | Headless runtime, missing font, rendered glyphs | [Implemented](../plugins/jasperreports/skills/styles-fonts/SKILL.md) |
 | localization | Locale/timezone, bundles, RTL, Unicode, number/date formats | Two locales and timezones, translations and glyph inspection | [Implemented](../plugins/jasperreports/skills/localization/SKILL.md) |
 | charts | Chart datasets, series, customizers, supported chart modules | Correct series/totals, missing extension, version differences | [Implemented](../plugins/jasperreports/skills/charts/SKILL.md) |
-| images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding | Proposed |
+| images-barcodes | Image paths/streams, SVG, barcode extensions, sizing | Missing images, packaged assets, independent barcode decoding | [Implemented](../plugins/jasperreports/skills/images-barcodes/SKILL.md) |
 
 ## Then: application and output specialization
 

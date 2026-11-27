@@ -19,7 +19,20 @@ claude plugin validate ./plugins/jasperreports
 claude plugin validate .
 ```
 
-Use `--strict` if supported by the installed version to fail on warnings. Also load `claude --plugin-dir ./plugins/jasperreports`, confirm every directory under `plugins/jasperreports/skills/` and `plugins/jasperreports/agents/` is discovered, and try marketplace installation in a clean test profile.
+Use `--strict` to fail on warnings.
+
+### Plugin installation check
+
+The `plugin-install` CI job runs the same checks with a pinned Claude Code CLI. It needs Node.js 22+, Python 3.12+ and Git, and makes no model calls or provider authentication:
+
+```sh
+npm ci --prefix tests/plugin-install --no-audit --no-fund
+python3 tests/plugin-install/check_install.py
+```
+
+The [check script](../tests/plugin-install/check_install.py) clones the committed `HEAD` into a temporary Git snapshot, so uncommitted changes are not checked. It runs `claude plugin validate --strict` on the plugin and the marketplace and prints non-blocking listing findings, such as the missing icon, as notes. It then adds the snapshot as a marketplace in a temporary profile (`HOME` and `CLAUDE_CONFIG_DIR` point inside the temporary directory, and only `PATH` and locale variables are passed), installs the plugin, and checks that the installed copy is in the profile's plugin cache. The expected skills and agents are the directories under `plugins/jasperreports/skills/` and the files under `plugins/jasperreports/agents/`; the script compares them with the validator inventory, `claude plugin details` and the cached copy. It requires the plugin manifest, README and a `LICENSE` identical to the repository license, and fails if repository tooling such as `tests/` or `docs/` is shipped. Last, it points a copy of the marketplace at a missing source path and requires the install to fail, because strict marketplace validation alone does not detect that. Output replaces temporary, repository and home paths with placeholders.
+
+The CLI version is pinned in [package.json](../tests/plugin-install/package.json) and locked with integrity hashes in `package-lock.json`. Dependabot proposes monthly updates; review the CLI changelog and rerun the check before merging one. `node_modules/` is ignored. Its install script downloads the platform-native binary, so do not install with `--ignore-scripts`.
 
 ## 2. JasperReports runtime fixture
 

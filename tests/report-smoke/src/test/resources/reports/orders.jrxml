@@ -1,0 +1,38 @@
+<jasperReport name="SyntheticOrders" language="java"
+              pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="10"/>
+  <parameter name="Region" class="java.lang.String"/>
+  <query language="sql"><![CDATA[SELECT customer, amount FROM orders WHERE region = $P{Region} ORDER BY id]]></query>
+  <field name="customer" class="java.lang.String">
+    <description><![CDATA[customer]]></description>
+  </field>
+  <field name="amount" class="java.math.BigDecimal">
+    <description><![CDATA[amount]]></description>
+  </field>
+  <variable name="Total" class="java.math.BigDecimal" calculation="Sum">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <title height="30">
+    <element kind="staticText" x="0" y="0" width="555" height="24" fontSize="14">
+      <text><![CDATA[Synthetic orders]]></text>
+    </element>
+  </title>
+  <detail>
+    <band height="20">
+      <element kind="textField" x="0" y="0" width="400" height="20">
+        <expression><![CDATA[$F{customer} == null ? "(no customer)" : $F{customer}]]></expression>
+      </element>
+      <element kind="textField" x="400" y="0" width="155" height="20"
+               hTextAlign="Right" blankWhenNull="true" pattern="0.00">
+        <expression><![CDATA[$F{amount}]]></expression>
+      </element>
+    </band>
+  </detail>
+  <summary height="20">
+    <element kind="textField" x="0" y="0" width="555" height="20">
+      <expression><![CDATA["Rows: " + $V{REPORT_COUNT} + " Total: " + ($V{Total} == null ? java.math.BigDecimal.ZERO : $V{Total}).setScale(2).toPlainString()]]></expression>
+    </element>
+  </summary>
+</jasperReport>

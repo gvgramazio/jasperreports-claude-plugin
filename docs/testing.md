@@ -19,7 +19,7 @@ claude plugin validate ./plugins/jasperreports
 claude plugin validate .
 ```
 
-Use `--strict` if supported by the installed version to fail on warnings. Also load `claude --plugin-dir ./plugins/jasperreports`, confirm six skills and one agent are discovered, and try marketplace installation in a clean test profile.
+Use `--strict` if supported by the installed version to fail on warnings. Also load `claude --plugin-dir ./plugins/jasperreports`, confirm every directory under `plugins/jasperreports/skills/` and `plugins/jasperreports/agents/` is discovered, and try marketplace installation in a clean test profile.
 
 ## 2. JasperReports runtime fixture
 

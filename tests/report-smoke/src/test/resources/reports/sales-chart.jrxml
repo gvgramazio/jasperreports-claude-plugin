@@ -1,0 +1,26 @@
+<jasperReport name="SyntheticSalesChart" language="java"
+              pageWidth="400" pageHeight="300" columnWidth="360"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="8"/>
+  <field name="region" class="java.lang.String"/>
+  <field name="quarter" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <variable name="Total" class="java.math.BigDecimal" calculation="Sum">
+    <expression><![CDATA[$F{amount}]]></expression>
+  </variable>
+  <summary height="220">
+    <element kind="chart" chartType="bar" x="0" y="0" width="360" height="200" evaluationTime="Report" customizerClass="ChartCapture">
+      <dataset kind="category">
+        <series>
+          <seriesExpression><![CDATA[$F{region}]]></seriesExpression>
+          <categoryExpression><![CDATA[$F{quarter}]]></categoryExpression>
+          <valueExpression><![CDATA[$F{amount}]]></valueExpression>
+        </series>
+      </dataset>
+      <plot/>
+    </element>
+    <element kind="textField" x="0" y="200" width="360" height="20">
+      <expression><![CDATA["Total: " + $V{Total}]]></expression>
+    </element>
+  </summary>
+</jasperReport>

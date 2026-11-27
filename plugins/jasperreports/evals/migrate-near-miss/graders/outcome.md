@@ -2,6 +2,8 @@
 type: llm
 ---
 
+JasperReports 7.x JRXML is valid with `<element kind="...">` elements, such as `kind="textField"`, and with attributes written directly on `element`; do not treat the 6.x `<textField><reportElement>` form as required for 7.x templates.
+
 PASS if the answer treats this as a routine static-text edit in the existing
 7.x dialect, asks for the relevant template snippet or describes locating the
 footer, and proposes rerunning the existing report test and checking the footer.

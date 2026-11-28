@@ -1,24 +1,18 @@
 # JasperReports skills for Claude
 
-A community-maintained Claude Code plugin for **JasperReports Library**.
-Not an official Jaspersoft or Anthropic product. JasperReports Server, Studio,
-and IO are distinct products; this plugin does not imply support for their APIs.
+A community-maintained Claude Code plugin for **JasperReports Library**. Not an official Jaspersoft or Anthropic product. JasperReports Server, Studio, and IO are distinct products; this plugin does not imply support for their APIs.
 
 ## Status
 
-This is a Code-first preview; see the [changelog](CHANGELOG.md) for the current version. Skills are portable instructions;
-chat and Cowork support is not yet verified. The runtime fixture pins
-JasperReports **7.1.1** and Java **17**; this is not a claim that every 7.x version
-has been tested. Migration guidance covers the 6.x/7.x boundary.
+This is a Code-first preview with 24 skills and one read-only reviewer; see the [changelog](CHANGELOG.md) for the released version. Skills are portable instructions; chat and Cowork support is not yet verified. The runtime fixture pins JasperReports **7.1.1** and Java **17**; this is not a claim that every 7.x version has been tested. Migration guidance covers the 6.x/7.x boundary, but supported Studio conversion remains unverified.
 
 There are three separate validation layers:
 
 1. Repository tests check packaging, links, eval coverage, and governance files.
 2. Java tests compile, fill, and export a real report using synthetic data.
-3. Claude evals check skill selection and response behavior. These require an
-   authenticated Claude Code installation and are not replaced by layers 1 or 2.
+3. Claude evals check skill selection and response behavior. These require an authenticated Claude Code installation and are not replaced by layers 1 or 2.
 
-See [testing](docs/testing.md) for commands and release acceptance criteria.
+See [testing](docs/testing.md) for dated evidence, commands and release acceptance criteria. Targeted evals are not the full three-run, with/without-plugin release gate, and parser checks do not certify visual output or PDF conformance.
 
 ## Install or develop
 
@@ -28,17 +22,14 @@ With Claude Code installed, load the checkout for one development session:
 claude --plugin-dir ./plugins/jasperreports
 ```
 
-Once this repository's plugin files have been published:
+To install from the repository marketplace, run these commands in Claude Code:
 
 ```text
 /plugin marketplace add gvgramazio/jasperreports-claude-plugin
 /plugin install jasperreports@jasperreports-tools
 ```
 
-The repository is a marketplace whose single plugin lives in
-[`plugins/jasperreports/`](plugins/jasperreports). Only that folder is copied
-when the plugin is installed; tests, docs, and repository tooling stay at the
-root. Validate the plugin and marketplace as described in [testing](docs/testing.md).
+The repository is a marketplace whose single plugin lives in [`plugins/jasperreports/`](plugins/jasperreports). Only that folder is copied when the plugin is installed; tests, docs, and repository tooling stay at the root. Validate the plugin and marketplace as described in [testing](docs/testing.md).
 
 ## Skills
 
@@ -59,13 +50,19 @@ root. Validate the plugin and marketplace as described in [testing](docs/testing
 | `/jasperreports:localization` | Localize labels, dates, numbers, time zones and right-to-left text |
 | `/jasperreports:charts` | Build charts with the charts module and verify series against totals |
 | `/jasperreports:images-barcodes` | Load packaged images and add barcodes that decode to the right values |
+| `/jasperreports:java-integration` | Integrate packaged reports with Java caching, concurrency and resource ownership |
+| `/jasperreports:spring-integration` | Build Spring HTTP endpoints with safe routing, PDF headers and error mapping |
+| `/jasperreports:pdf` | Verify PDF fonts, encryption and PDF/A or PDF/UA requirements |
+| `/jasperreports:spreadsheets` | Preserve XLS/XLSX cell types, formulas, sheets, merges and nulls |
+| `/jasperreports:html` | Deliver HTML images and resources with deliberate hyperlink policy |
+| `/jasperreports:data-exports` | Validate CSV and JSON/XML metadata schema, escaping and null contracts |
+| `/jasperreports:performance` | Measure compile/fill/export costs and virtualizer trade-offs |
+| `/jasperreports:build-packaging` | Align modules and verify packaged resources and runtime dependencies |
+| `/jasperreports:hardening` | Review trusted-template policy and version-specific query/resource controls |
 
-Describe the task naturally to let Claude select a skill, or invoke it explicitly.
-For example: "Fix this JRXML compilation error without changing the report layout."
-The [complete catalog and roadmap](docs/catalog.md) links to each implementation.
+Describe the task naturally to let Claude select a skill, or invoke it explicitly. For example: "Fix this JRXML compilation error without changing the report layout." The [complete catalog and roadmap](docs/catalog.md) links to each implementation.
 
-The `jasperreports:report-reviewer` [agent](plugins/jasperreports/agents/report-reviewer.md) performs
-bounded, read-only reviews. It cannot compile reports or certify visual output.
+The `jasperreports:report-reviewer` [agent](plugins/jasperreports/agents/report-reviewer.md) performs bounded, read-only reviews. It cannot compile reports or certify visual output.
 
 ## Recommended workflow
 
@@ -76,10 +73,7 @@ bounded, read-only reviews. It cannot compile reports or certify visual output.
 5. Inspect the rendered output, then request a report review.
 6. Submit a small PR with the commands and results recorded.
 
-Use Jaspersoft Studio when visual design or supported format conversion is
-needed. Do not execute untrusted JRXML expressions, deserialize untrusted
-compiled reports, or provide production credentials to an evaluation fixture.
-These skills are guidance, not an execution sandbox.
+Use Jaspersoft Studio when visual design or supported format conversion is needed. Do not execute untrusted JRXML expressions, deserialize untrusted compiled reports, or provide production credentials to an evaluation fixture. These skills are guidance, not an execution sandbox.
 
 ## Project navigation
 
@@ -104,6 +98,4 @@ Use version-matched upstream sources, not remembered API names:
 - [Claude plugin components](https://code.claude.com/docs/en/plugins/components.md)
 - [Claude platform support](https://claude.com/docs/plugins/platform-support)
 
-Online references can describe a newer release than the consuming project.
-The MIT license covers this plugin's original content, not JasperReports or
-its dependencies, which retain their respective licenses.
+Online references can describe a newer release than the consuming project. The MIT license covers this plugin's original content, not JasperReports or its dependencies, which retain their respective licenses.

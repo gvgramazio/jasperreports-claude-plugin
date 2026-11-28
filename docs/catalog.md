@@ -39,7 +39,7 @@ These six cover the report development loop. Export and author are deliberately 
 | spreadsheets | XLS/XLSX grid design, types, formulas and sheet settings | POI assertions for dates, decimals, totals and merged cells | [#29](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/29) |
 | html | Images/resources, links, link allow lists and web embedding | Browser render, resource resolution and hyperlink policy | [#30](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/30) |
 | data-exports | CSV, JSON/XML metadata exports versus page-oriented output | Parsed values and schema, escaping and null policy | [#31](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/31) |
-| performance | Compile/fill/export timings, virtualization, governors and memory | Fixed data/heap benchmark, temp cleanup and measured improvement | [#33](https://github.com/gvgramazio/jasperreports-claude-plugin/issues/33) |
+| performance | Compile/fill/export timings, virtualization, governors and memory | Fixed data/heap benchmark, temp cleanup and measured improvement | [Implemented](../plugins/jasperreports/skills/performance/SKILL.md) |
 | build-packaging | Maven/Gradle dependency alignment, modules, classpath, CI/container packaging | Clean build and runtime artifact/resource tests | [Implemented](../plugins/jasperreports/skills/build-packaging/SKILL.md) |
 | hardening | Trusted-template policy, class and deserialization filters, query, URL and resource restrictions, output risks | Version-specific configuration and negative tests | [Implemented](../plugins/jasperreports/skills/hardening/SKILL.md) |
 

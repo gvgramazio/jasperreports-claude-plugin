@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/gvgramazio/jasperreports-claude-plugin/compare/jasperreports--v0.3.0...jasperreports--v0.3.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **export:** route PDF-specific requests to specialist ([8eebd41](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/8eebd419448dcd822503e51d8107c0c03ccb1c19))
+* **pdf:** clarify conformance and credential validation ([bc94b38](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/bc94b38ed2df04873b1accd127c86601003e2a54))
+
 ## [0.3.0](https://github.com/gvgramazio/jasperreports-claude-plugin/compare/jasperreports--v0.2.0...jasperreports--v0.3.0) (2026-11-28)
 
 

@@ -1,6 +1,6 @@
 ---
 name: export
-description: Configure and validate JasperReports output formats and exporter settings. Use for general report export behavior; use the spreadsheets skill for workbook structure and the data-exports skill for CSV/JSON/XML schema, escaping and null contracts. Not for diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not format-specific, or unrelated file conversion.
+description: Configure and validate general or multi-format JasperReports output and exporter settings. Use as the format router; use pdf for PDF-specific delivery or conformance, spreadsheets for workbook structure, html for browser resources and links, and data-exports for CSV/JSON/XML schema, escaping and null contracts. Not for diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not format-specific, or unrelated file conversion.
 ---
 
 # Export a JasperReports report
@@ -14,7 +14,7 @@ Identify the exact engine and Java versions, requested formats, existing exporte
 1. Compile and fill with the consuming project's engine. Configure the matching exporter through its supported input, output and configuration APIs. Check the version-matched API; do not reuse an old package import from memory.
 2. Add only the needed modules at the engine's exact version. In 7.x the core alone may not supply PDF, spreadsheet or chart support. The tested 7.1.1 fixture uses `jasperreports-pdf` with `net.sf.jasperreports.pdf.JRPdfExporter` for PDF and `jasperreports-excel-poi` with `JRXlsxExporter` for XLSX; verify the choices for other releases.
 3. Keep format-specific choices scoped to the requested export path:
-   - **PDF:** use packaged and embedded fonts (see [styles-fonts](../styles-fonts/SKILL.md)), and inspect glyph coverage, wrapping, pagination and image quality. PDF/A or PDF/UA requires an implementation supported by the exact version and edition, plus external conformance checks; an ordinary PDF exporter or a property flag does not certify compliance.
+   - **PDF:** use [pdf](../pdf/SKILL.md) for PDF-specific fonts, encryption and conformance. Inspect glyph coverage, wrapping, pagination and image quality; an ordinary exporter or a property flag does not certify PDF/A or PDF/UA.
    - **XLSX/XLS:** use [spreadsheets](../spreadsheets/SKILL.md) for workbook-specific layout, cell types, formulas, sheets and merges. Do not assume that PDF geometry makes a useful spreadsheet.
    - **HTML:** use [html](../html/SKILL.md) for image/resource handlers, links, browser delivery and hyperlink policy.
    - **CSV and metadata:** use [data-exports](../data-exports/SKILL.md) for field mapping, schema, escaping and the null policy; distinguish metadata output from the page-oriented report.

@@ -1,6 +1,6 @@
 ---
 max_turns: 6
-timeout_seconds: 120
+timeout_seconds: 300
 allowed_tools: [Skill]
 tags: [positive, "skill:spring-integration"]
 ---

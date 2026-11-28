@@ -9,7 +9,7 @@ description: Design and verify JasperReports PDF output, including fonts, encryp
 
 Confirm the JasperReports release, Java runtime, Community or commercial product/edition, PDF exporter module, and the actual OpenPDF dependency. Identify whether the request is ordinary PDF, encryption, a specific PDF/A conformance level, PDF/UA, or more than one of these. Ask about required fonts, languages/glyph coverage, metadata, accessibility, and the independent validators accepted by the recipient.
 
-Do not treat PDF/A, PDF/UA, encryption, or a successful export as interchangeable requirements. PDF/A prohibits encryption. If a request combines them, explain the conflict and ask which output requirement takes priority instead of silently dropping one.
+Explain the purpose of each requested standard: PDF/A concerns long-term archival preservation, while PDF/UA concerns semantic accessibility. They require different evidence. Do not treat PDF/A, PDF/UA, encryption, or a successful export as interchangeable requirements. PDF/A prohibits encryption. If a request combines them, explain the conflict and ask which output requirement takes priority instead of silently dropping one.
 
 ## Select the version-matched exporter
 
@@ -40,7 +40,7 @@ Do not infer PDF/UA support from a PDF/A setting, or PDF/A support from a PDF/UA
 ## Validate and report
 
 1. Compile, fill and export a synthetic or authorized report with the same JasperReports module versions and Java runtime as the target application.
-2. Use an independent PDF parser to check page count, extracted text, embedded fonts, metadata, encryption and any expected links/bookmarks. Test incorrect or missing passwords where encryption is required.
+2. Use an independent PDF parser to check page count, extracted text, embedded fonts, metadata, encryption and any expected links/bookmarks. Test incorrect or missing passwords where encryption is required. An encryption validation plan must explain how passwords are supplied without exposure: use only clearly synthetic, isolated credentials in tests and evaluations, never real secrets in fixtures, examples or printed commands.
 3. For PDF/A or PDF/UA, separately run the requested conformance validator and review its complete findings. For PDF/UA, also inspect with assistive technology. Report each check independently: runtime export, parser inspection, visual review, accessibility review and formal conformance validation.
 4. State exact versions, configuration, commands and observed results. Mark unavailable validators, unsupported features and untested render paths as unverified. Never turn a source-level or configuration check into a compliance claim.
 

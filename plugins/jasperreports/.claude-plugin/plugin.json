@@ -1,6 +1,6 @@
 {
   "name": "jasperreports",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Version-aware JasperReports report authoring, testing, debugging, export, and migration skills.",
   "author": {
     "name": "Giuseppe Valerio Gramazio"

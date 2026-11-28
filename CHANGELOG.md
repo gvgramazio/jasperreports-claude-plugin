@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/gvgramazio/jasperreports-claude-plugin/compare/jasperreports--v0.2.0...jasperreports--v0.3.0) (2026-11-28)
+
+
+### Features
+
+* **build-packaging:** add dependency guidance ([259d725](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/259d7258bbf5101ac9fb6054c9c8b16632833020))
+* **data-exports:** add structured output guidance ([63f5556](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/63f5556dd56a679e6ee97cace530c7af64361220))
+* **hardening:** add JasperReports security guidance ([aa6e1d3](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/aa6e1d3fef0a6a738dcc2171fd5cb050494d6944))
+* **html:** add browser export guidance ([8c8c76b](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/8c8c76bb4ca432a4a8bbbc9d238a5e9808babed8))
+* **java-integration:** add Java application integration guidance ([ad0ee11](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/ad0ee11a132771326db4072baa4aa3b3e7421f8a))
+* **pdf:** add output compliance guidance ([8b30a0b](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/8b30a0b8acfc42f916443b42f3526cf3175eb317))
+* **performance:** add report profiling guidance ([ab49119](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/ab49119fc732c48af62fd2af48cc4c0cb7db535a))
+* **spreadsheets:** add workbook guidance ([78cd804](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/78cd804e78e21a7374e444eb4c8c9c74af14c226))
+* **spring-integration:** add web integration guidance ([25c7583](https://github.com/gvgramazio/jasperreports-claude-plugin/commit/25c7583b9df60069c6aac5716102b355458aef10))
+
 ## [0.2.0](https://github.com/gvgramazio/jasperreports-claude-plugin/compare/jasperreports--v0.1.0...jasperreports--v0.2.0) (2026-11-27)
 
 

@@ -1,6 +1,6 @@
 ---
 name: export
-description: Configure and validate JasperReports PDF, XLSX, HTML, CSV, or other requested exports, including format-specific layout, fonts, modules, and data types. Use for report output/export behavior, not diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not specific to one format, or unrelated file conversion.
+description: Configure and validate JasperReports output formats and exporter settings. Use for general report export behavior; use the spreadsheets skill when workbook layout, cell types, formulas, sheets or merges are central. Not for diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not format-specific, or unrelated file conversion.
 ---
 
 # Export a JasperReports report
@@ -15,7 +15,7 @@ Identify the exact engine and Java versions, requested formats, existing exporte
 2. Add only the needed modules at the engine's exact version. In 7.x the core alone may not supply PDF, spreadsheet or chart support. The tested 7.1.1 fixture uses `jasperreports-pdf` with `net.sf.jasperreports.pdf.JRPdfExporter` for PDF and `jasperreports-excel-poi` with `JRXlsxExporter` for XLSX; verify the choices for other releases.
 3. Keep format-specific choices scoped to the requested export path:
    - **PDF:** use packaged and embedded fonts (see [styles-fonts](../styles-fonts/SKILL.md)), and inspect glyph coverage, wrapping, pagination and image quality. PDF/A or PDF/UA requires an implementation supported by the exact version and edition, plus external conformance checks; an ordinary PDF exporter or a property flag does not certify compliance.
-   - **XLSX/XLS:** align element boundaries to avoid fragmented grids, and keep numeric and date values typed through supported cell-type detection or configuration. Do not convert everything to formatted strings or assume that PDF geometry makes a useful spreadsheet. Verify formulas and merged cells explicitly. In the tested 7.1.1 runtime, `SimpleXlsxReportConfiguration` with `detectCellType`, `onePagePerSheet` set to false and a sheet name produced numeric amount and date cells from typed text fields, blank cells for nulls, and a single sheet for a report whose PDF export spans two pages.
+   - **XLSX/XLS:** use [spreadsheets](../spreadsheets/SKILL.md) for workbook-specific layout, cell types, formulas, sheets and merges. Do not assume that PDF geometry makes a useful spreadsheet.
    - **HTML:** account for image and resource handlers, links and embedding. Test the actual browser delivery path and resource policy.
    - **CSV and metadata:** distinguish export of the laid-out report from semantic dataset or metadata export. Validate escaping, field order and the null policy.
    - **DOCX, PPTX and ODF:** verify the editable structure and format-specific pagination limits; do not promise pixel identity across exporters.

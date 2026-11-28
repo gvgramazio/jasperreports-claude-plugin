@@ -1,0 +1,12 @@
+{
+  "_type": "array",
+  "_wrapKey": "records",
+  "_children": {
+    "_type": "object",
+    "_wrapKey": "record",
+    "id": "value",
+    "name": "value",
+    "amount": "value",
+    "note": "value"
+  }
+}

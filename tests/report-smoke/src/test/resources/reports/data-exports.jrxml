@@ -1,0 +1,39 @@
+<jasperReport name="SyntheticDataExports" language="java"
+              pageWidth="560" pageHeight="100" columnWidth="540"
+              leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10">
+  <property name="net.sf.jasperreports.export.json.schema" value="reports/data-exports-schema.json"/>
+  <style name="Default" default="true" fontName="DejaVu Sans" fontSize="8"/>
+  <field name="id" class="java.lang.Integer"/>
+  <field name="name" class="java.lang.String"/>
+  <field name="amount" class="java.math.BigDecimal"/>
+  <field name="note" class="java.lang.String"/>
+  <title height="18">
+    <element kind="staticText" x="0" y="0" width="540" height="18">
+      <text><![CDATA[Decorative report title]]></text>
+    </element>
+  </title>
+  <detail>
+    <band height="24">
+      <element kind="textField" x="0" y="0" width="50" height="24">
+        <expression><![CDATA[$F{id}]]></expression>
+        <property name="net.sf.jasperreports.export.csv.column.name" value="id"/>
+        <property name="net.sf.jasperreports.export.json.path" value="id"/>
+      </element>
+      <element kind="textField" x="50" y="0" width="170" height="24" blankWhenNull="true">
+        <expression><![CDATA[$F{name}]]></expression>
+        <property name="net.sf.jasperreports.export.csv.column.name" value="name"/>
+        <property name="net.sf.jasperreports.export.json.path" value="name"/>
+      </element>
+      <element kind="textField" x="220" y="0" width="90" height="24" blankWhenNull="true" pattern="0.00">
+        <expression><![CDATA[$F{amount}]]></expression>
+        <property name="net.sf.jasperreports.export.csv.column.name" value="amount"/>
+        <property name="net.sf.jasperreports.export.json.path" value="amount"/>
+      </element>
+      <element kind="textField" x="310" y="0" width="230" height="24" blankWhenNull="true">
+        <expression><![CDATA[$F{note}]]></expression>
+        <property name="net.sf.jasperreports.export.csv.column.name" value="note"/>
+        <property name="net.sf.jasperreports.export.json.path" value="note"/>
+      </element>
+    </band>
+  </detail>
+</jasperReport>

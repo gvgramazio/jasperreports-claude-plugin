@@ -16,7 +16,7 @@ Identify the exact engine and Java versions, requested formats, existing exporte
 3. Keep format-specific choices scoped to the requested export path:
    - **PDF:** use packaged and embedded fonts (see [styles-fonts](../styles-fonts/SKILL.md)), and inspect glyph coverage, wrapping, pagination and image quality. PDF/A or PDF/UA requires an implementation supported by the exact version and edition, plus external conformance checks; an ordinary PDF exporter or a property flag does not certify compliance.
    - **XLSX/XLS:** use [spreadsheets](../spreadsheets/SKILL.md) for workbook-specific layout, cell types, formulas, sheets and merges. Do not assume that PDF geometry makes a useful spreadsheet.
-   - **HTML:** account for image and resource handlers, links and embedding. Test the actual browser delivery path and resource policy.
+   - **HTML:** use [html](../html/SKILL.md) for image/resource handlers, links, browser delivery and hyperlink policy.
    - **CSV and metadata:** distinguish export of the laid-out report from semantic dataset or metadata export. Validate escaping, field order and the null policy.
    - **DOCX, PPTX and ODF:** verify the editable structure and format-specific pagination limits; do not promise pixel identity across exporters.
 4. Reuse a filled print only when its data, pagination and resource assumptions fit every export. If an alternate export needs different fill settings, fill again with fresh data. Do not disable pagination globally for every output; scope flow-oriented settings to the exporter that needs them (see [layout-pagination](../layout-pagination/SKILL.md)).

@@ -140,6 +140,16 @@ Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/report-smoke/pom.xm
 
 The three `build-packaging-*` Claude eval cases were not run because the Claude Code CLI was unavailable; no eval usage was consumed. Native strict plugin validation was also unavailable. Gradle and container recommendations remain guidance, not runtime-validated examples.
 
+## Targeted validation of issue #33
+
+The [performance fixture](../tests/report-smoke/src/test/java/PerformanceTest.java) launches separate JVMs with a fixed 128 MiB initial and 512 MiB maximum heap, a 3,000-row synthetic input, and the same 7.1.1 PDF report, once without virtualization and once with a `JRSwapFileVirtualizer`. It compares page counts, PDF sizes, and independently extracted PDF text hashes, and tests swap-file cleanup after both successful and failing exports. Heap is a sampled peak delta during fill/export, not a profiler or a guarantee of absolute peak allocation.
+
+One clean-package run on JasperReports Library 7.1.1 and Java 17 observed 2,572 pages. The non-virtualized baseline measured 69,688 KiB sampled heap delta, 1,257 ms fill, and 1,331 ms export; the virtualized candidate measured 72,631 KiB, 1,463 ms fill, and 1,371 ms export. This single run did not show a benefit from virtualization for this fixture; the skill treats it as a workload-specific trade-off, not a general JasperReports result.
+
+Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/report-smoke/pom.xml -Dmaven.repo.local=<isolated Maven cache> clean package`. Result: all 79 report-smoke tests passed, including both performance tests. The plugin structural suite (`<isolated Python> -m unittest discover -s tests`) passed all 15 tests, and `git diff --check` passed.
+
+The three `performance-*` Claude eval cases were not run because the Claude Code CLI was unavailable; no eval usage was consumed. Native strict plugin validation was also unavailable. The measurements are single-run synthetic evidence, not repeated production-like benchmarks.
+
 ## Targeted validation of issue #37
 
 The hardening skill was checked against the JasperReports 7.1.1 source and configuration reference. Four runtime tests passed: the deployed default values for seven security properties; an enabled Groovy expression class filter rejecting an unlisted synthetic result class; a context with raw query clauses disabled rejecting `$P!{...}` against an in-memory H2 connection; and the URL whitelist rejecting an unlisted reserved remote URL before any fetch. This does not establish a sandbox, arbitrary Java-expression confinement, broad filesystem isolation, or complete SSRF protection. Source metadata declares `net.sf.jasperreports.query.parameter.clause.enabled` since 7.0.7, while `changes.txt` lists the feature under 7.0.8; the skill records the discrepancy and advises checking the exact target release.

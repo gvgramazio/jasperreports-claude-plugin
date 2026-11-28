@@ -1,6 +1,6 @@
 ---
 name: export
-description: Configure and validate JasperReports output formats and exporter settings. Use for general report export behavior; use the spreadsheets skill when workbook layout, cell types, formulas, sheets or merges are central. Not for diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not format-specific, or unrelated file conversion.
+description: Configure and validate JasperReports output formats and exporter settings. Use for general report export behavior; use the spreadsheets skill for workbook structure and the data-exports skill for CSV/JSON/XML schema, escaping and null contracts. Not for diagnosing a reported compile, fill or export error (use debug), engine migration, report layout that is not format-specific, or unrelated file conversion.
 ---
 
 # Export a JasperReports report
@@ -17,7 +17,7 @@ Identify the exact engine and Java versions, requested formats, existing exporte
    - **PDF:** use packaged and embedded fonts (see [styles-fonts](../styles-fonts/SKILL.md)), and inspect glyph coverage, wrapping, pagination and image quality. PDF/A or PDF/UA requires an implementation supported by the exact version and edition, plus external conformance checks; an ordinary PDF exporter or a property flag does not certify compliance.
    - **XLSX/XLS:** use [spreadsheets](../spreadsheets/SKILL.md) for workbook-specific layout, cell types, formulas, sheets and merges. Do not assume that PDF geometry makes a useful spreadsheet.
    - **HTML:** use [html](../html/SKILL.md) for image/resource handlers, links, browser delivery and hyperlink policy.
-   - **CSV and metadata:** distinguish export of the laid-out report from semantic dataset or metadata export. Validate escaping, field order and the null policy.
+   - **CSV and metadata:** use [data-exports](../data-exports/SKILL.md) for field mapping, schema, escaping and the null policy; distinguish metadata output from the page-oriented report.
    - **DOCX, PPTX and ODF:** verify the editable structure and format-specific pagination limits; do not promise pixel identity across exporters.
 4. Reuse a filled print only when its data, pagination and resource assumptions fit every export. If an alternate export needs different fill settings, fill again with fresh data. Do not disable pagination globally for every output; scope flow-oriented settings to the exporter that needs them (see [layout-pagination](../layout-pagination/SKILL.md)).
 5. Export to bounded paths with a proper stream and resource lifecycle. Propagate failures using the project's conventions; never return an empty "successful" file.

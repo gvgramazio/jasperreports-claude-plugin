@@ -19,7 +19,9 @@ claude plugin validate ./plugins/jasperreports
 claude plugin validate .
 ```
 
-Use `--strict` to fail on warnings.
+Use `--strict` to fail on manifest warnings. Separate directory-listing findings, such as the missing icon, do not change manifest validation even in strict mode.
+
+If `claude` is missing from a non-login shell's `PATH`, check the known installation and login-shell setup before treating it as unavailable. For example, on macOS run `zsh -lic 'claude --version'` and use the same shell for validation/evals. Do not install another CLI merely because a fresh tool shell did not load the profile.
 
 ### Plugin installation check
 
@@ -72,11 +74,11 @@ Executed 2026-11-27 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports
 
 ### Spreadsheet skill validation for issue #29
 
-Executed 2026-11-28 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports 7.1.1 and Apache POI 5.4.1. Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=SpreadsheetsTest,ReportSmokeTest test`. Result: 11 tests passed. POI independently verified one named sheet, the merged title range, numeric decimal and date cells, the exact date, a JasperReports numeric total, the `SUM(7,4)` formula cell and blank null amount/date cells. The existing tests also verify rows spanning a two-page report remain in one sheet. Only XLSX was exercised; XLS/BIFF, recalculation in Excel/LibreOffice and visual inspection were not tested. Claude evals and native strict plugin validation were not run; no eval usage was consumed.
+Executed 2026-11-28 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports 7.1.1 and Apache POI 5.4.1. Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=SpreadsheetsTest,ReportSmokeTest test`. Result: 11 tests passed. POI independently verified one named sheet, the merged title range, numeric decimal and date cells, the exact date, a JasperReports numeric total, the `SUM(7,4)` formula cell and blank null amount/date cells. The existing tests also verify rows spanning a two-page report remain in one sheet. Only XLSX was exercised; XLS/BIFF, recalculation in Excel/LibreOffice and visual inspection were not tested. Behavioral evals were initially skipped; see the [evaluation follow-up](#evaluation-follow-up-after-the-specialist-merge) for subsequent evidence.
 
 ### PDF verification evidence
 
-Executed 2026-11-28 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports 7.1.1, PDFBox 3.0.8, and the JasperReports OpenPDF Classic dependency 1.3.43.jaspersoft.2. Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=PdfTest,StylesFontsTest test`. Result: 9 tests passed. The new synthetic test verifies that the encrypted PDF rejects loading without a password and that PDFBox can extract its text with the user password. Existing font tests independently verify embedded font subsets and extraction of Greek, Cyrillic and Polish text, and demonstrate missing glyphs with a non-embedded logical font. Bouncy Castle 1.77 is test-scoped because this OpenPDF release marks it optional but encryption needs it at runtime. Structural command: `<isolated Python> -m unittest discover -s tests` — 15 tests passed. veraPDF was unavailable; PDF/A and PDF/UA conformance, visual inspection, screen-reader review and Claude evals were not run. No conformance or accessibility claim is established.
+Executed 2026-11-28 with isolated Maven 3.9.11, Temurin 17.0.21.1, JasperReports 7.1.1, PDFBox 3.0.8, and the JasperReports OpenPDF Classic dependency 1.3.43.jaspersoft.2. Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=PdfTest,StylesFontsTest test`. Result: 9 tests passed. The new synthetic test verifies that the encrypted PDF rejects loading without a password and that PDFBox can extract its text with the user password. Existing font tests independently verify embedded font subsets and extraction of Greek, Cyrillic and Polish text, and demonstrate missing glyphs with a non-embedded logical font. Bouncy Castle 1.77 is test-scoped because this OpenPDF release marks it optional but encryption needs it at runtime. Structural command: `<isolated Python> -m unittest discover -s tests` — 15 tests passed. veraPDF was unavailable; PDF/A and PDF/UA conformance, visual inspection and screen-reader review were not run. Behavioral evals were initially skipped; see the [evaluation follow-up](#evaluation-follow-up-after-the-specialist-merge). No conformance or accessibility claim is established.
 
 ### HTML skill validation for issue #30
 
@@ -88,7 +90,7 @@ Claude Code 2.1.332 validated the plugin with `claude plugin validate --strict .
 
 Executed 2026-11-28 with JasperReports 7.1.1, Temurin 17.0.21.1, Maven 3.9.11, H2 2.5.252, Jackson Databind 2.19.2 and the JDK XML parser. Sanitized command: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -o -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=DataExportsTest,DataSourcesTest test` — 15 tests passed, including 6 data-export tests. The [synthetic report](../tests/report-smoke/src/test/resources/reports/data-exports.jrxml) spans two pages and includes delimiters, quotes, line breaks, non-ASCII text, XML characters, nulls and empty strings. H2 independently parses CSV output, Jackson parses metadata JSON, and a securely configured JDK parser reads metadata XML and JasperPrint XML. The checks cover field order, values, numeric types, tree structure, escaping, the distinction between layout and metadata output, and a rejected invalid metadata schema. An error log and XML parse error are expected from the two negative cases.
 
-In this fixture, CSV metadata emits blank fields for both null and empty values, which H2 reads as null. A lone carriage return in a text field becomes a line feed in CSV even when fields are forcibly enclosed; both the raw bytes and parsed value confirm the change. JSON metadata emits the null numeric field as JSON null but the null text field as an empty string; XML metadata emits the numeric null as literal `null`. A no-page print produces zero bytes for JSON and XML with no root. The enabled CSV formula setting prefixes a space to `=1+1`; it changes the data and was not tested in a spreadsheet application. These results are specific to the tested report and version; no general null policy, consumer validation or security guarantee is implied.
+In this fixture, CSV metadata emits blank fields for both null and empty values, which H2 reads as null. A lone carriage return in a text field becomes a line feed in CSV even when fields are forcibly enclosed; both the raw bytes and parsed value confirm the change. JSON metadata emits the null numeric field as JSON null but the null text field as an empty string; XML metadata emits the numeric null as literal `null`. A no-page print produces zero-byte JSON and XML containing only a declaration, with no root element. The enabled CSV formula setting prefixes a space to `=1+1`; it changes the data and was not tested in a spreadsheet application. These results are specific to the tested report and version; no general null policy, consumer validation or security guarantee is implied.
 
 Claude Code 2.1.332 validated the plugin with `claude plugin validate --strict ./plugins/jasperreports` — passed with one non-blocking missing-icon warning. The positive CSV eval initially scored 0.5: the skill was selected, but the outcome had one passing judge vote out of three and supplied an unnecessarily convoluted parser example that left a file open. After adding a simple parser example and the observed line-ending limitation to the skill, the unchanged positive case scored 1.0 with two passing votes out of three. The metadata edge case initially scored 1.0 with two passing votes but incorrectly described the empty XML as zero-byte; after clarifying the skill and tightening the rubric, it scored 1.0 with three passing votes and correctly described the XML declaration. The PDF-only non-trigger scored 1.0 with three passing votes and did not select `data-exports`. The positive and non-trigger cases were not rerun after the empty-XML clarification. Each case ran once per attempt, without a no-plugin baseline. Sanitized commands used `claude plugin eval ./plugins/jasperreports --case <case> --runs 1 --ablation none --threshold 1.0 --no-publish --trust-plugin --max-cost-usd <remaining-cap> -j 1`; the successive caps were `0.90`, `0.7207657`, `0.5304573`, `0.3840513` and `0.2551013` USD. The five aggregate `costUsd` values total `$0.7848365`, including judge calls and both retries, below the per-skill `$0.90` cap. Structural tests (`<isolated Python> -m unittest discover -s tests`) passed all 15 tests. These are targeted evals, not the three-run release gate.
 
@@ -111,7 +113,7 @@ claude plugin eval ./plugins/jasperreports --case discover-project --runs 1 --ab
 For full acceptance after approval:
 
 ```sh
-claude plugin eval ./plugins/jasperreports --runs 3 --threshold 1.0 --no-publish
+claude plugin eval ./plugins/jasperreports --runs 3 --ablation with-without --threshold 1.0 --no-publish
 ```
 
 Keep reports local with `--no-publish`; results are ignored by git. Compare with/without-plugin scores and selection indicators. With a baseline, Skill invocation graders may be diagnostic rather than counted in the score; review them explicitly. A score alone does not establish that the plugin helped. During iteration, refine inaccurate descriptions/rubrics and rerun affected cases, then repeat the full suite. Do not lower thresholds to conceal failures.
@@ -122,11 +124,48 @@ The detailed `compile-pipeline` case allows 300 seconds after repeated 120-secon
 
 The initial evals intentionally grant only read/skill tools. They test version-aware guidance, correct selection and honest handling of missing runtime tools, not model-generated reports executing successfully. Add trusted, scaffolded end-to-end authoring/build/export cases before claiming autonomous report production. The deterministic Java fixture tests the pipeline separately.
 
+### Evaluation follow-up after the specialist merge
+
+Executed 2026-11-28 with Claude Code 2.1.332 and `claude-opus-5-5` observed in retained traces, using the default judge, one run per attempt, no baseline and threshold 1.0. The audit found five skills with entirely missing targeted behavioral suites: Spring integration, build-packaging, performance, PDF and spreadsheets. The export router also needed fresh evaluation after specialization; a new $0.90 allowance was approved for that work. The other 18 skills have earlier targeted evidence below or in the format sections; that evidence is not a full current-snapshot release gate.
+
+Commands were run through a login shell. Sanitized command template: `zsh -lic 'claude plugin eval ./plugins/jasperreports --case "<case-or-glob>" --runs 1 --ablation none --threshold 1.0 --no-publish --trust-plugin --keep-temp --max-cost-usd <remaining-cap> -j 1 --output-dir <local-results>'`. The first Spring/build batches omitted `--keep-temp`; subsequent runs retained traces. The initial selectors were `spring-integration-*`, `build-packaging-*`, `performance-*`, `pdf-*`, `spreadsheets-*` and `export-*`, each with a $0.90 cap. The plugin manifest still said 0.2.0 during these evals; the incoming 0.3.0 release commit changes only release metadata/changelog, not the evaluated skills.
+
+| Skill | Final targeted cases | Result | Total API-equivalent usage including retries |
+| --- | --- | --- | --- |
+| spring-integration | `spring-integration-service`, `spring-integration-failures`, `spring-integration-near-miss` | All final scores 1.0; all final outcome votes 3–0 | $0.7488657 |
+| build-packaging | `build-packaging-build`, `build-packaging-version-mismatch`, `build-packaging-near-miss` | All final scores 1.0; near-miss outcome 2–1, other outcomes 3–0 | $0.5283173 |
+| performance | `performance-benchmark`, `performance-virtualizer-failure`, `performance-near-miss` | All scores 1.0 on first attempts; outcomes 3–0 | $0.4262595 |
+| pdf | `pdf-archival-accessibility`, `pdf-encryption-conflict`, `pdf-near-miss` | All final scores 1.0; encryption outcome 2–1, other outcomes 3–0 | $0.6224614 |
+| spreadsheets | `spreadsheets-workbook-contract`, `spreadsheets-string-values`, `spreadsheets-near-miss` | All final scores 1.0; final outcomes 3–0 | $0.6311441 |
+| export | `export-formats`, `export-fill-reuse`, `export-near-miss`, `export-pdf-specialist` | All final scores 1.0; final outcomes 3–0 | $0.7320510 |
+
+The 19 distinct cases required 24 attempts. Aggregate `costUsd` sums to $3.6890990 including judges and failed attempts; every skill stayed within its allowance. Subscription authentication consumes plan usage; these are list-price equivalents, not evidence of an additional bill.
+
+The positive/edge selection checks matched `jasperreports:spring-integration`, `jasperreports:build-packaging`, `jasperreports:performance`, `jasperreports:pdf`, `jasperreports:spreadsheets` and `jasperreports:export`, respectively. Near misses never called their excluded skill. Retained traces showed the PDF near-miss calling `jasperreports:spreadsheets`, and both the spreadsheet near-miss and PDF-only router case calling `jasperreports:pdf`. The final build near-miss called no skill. Successful initial Spring/build traces were not retained; their selection graders enforce the exact namespace. Retained trace evidence was inspected before temporary scaffolds were removed; raw profile/session metadata is not committed.
+
+Failures and changes are preserved:
+
+- `spring-integration-service` first timed out after 120 seconds with the correct skill selected. The unchanged prompt, turn limit and rubric passed after raising only its timeout to 300 seconds; retry cap $0.5266114.
+- `build-packaging-near-miss` first exhausted four turns while searching for nonexistent project files. It now explicitly requests guidance without repository access; its outcome and negative-selection requirements are unchanged. Retry cap $0.4666426; the final outcome passed by two of three votes.
+- `pdf-encryption-conflict` first failed its outcome 0–3. The PDF validation checklist now explicitly requires synthetic, isolated test/eval credentials and secret-free examples/commands. The unchanged case/rubric passed by two of three votes; retry cap $0.4330555.
+- `spreadsheets-near-miss` first failed its outcome 0–3 despite a PDF-focused response and a correct PDF skill call with no spreadsheet configuration. The rubric was restated as numbered conditions with the same requirements and an explicit allowance for the PDF skill. The unchanged prompt passed 3–0; retry cap $0.3968778.
+- The former `export-compliance` edge expected the generic export skill for a PDF-only question. It was replaced by the multi-format `export-fill-reuse` edge and the PDF-only `export-pdf-specialist` non-trigger. General export guidance now explicitly hands PDF-specific tasks to `pdf`, as it already does for the other specialists. The first PDF-only router outcome failed 1–2; the PDF skill now explicitly distinguishes archival PDF/A from accessible PDF/UA. The unchanged router case/rubric passed 3–0; retry cap $0.3026822.
+
+Only affected cases were retried. The earlier PDF positive/encryption/near-miss runs were not repeated after the final archival/accessibility sentence was added; that last refinement was exercised by `export-pdf-specialist`. Other historical results also retain their noted wording/rubric gaps. No threshold was lowered, no baseline was run, and no three-run stability or improvement claim is established.
+
+Structural command: `<isolated Python> -m unittest discover -s tests -v` — 16 tests passed, including a new inventory regression that rejects both original READMEs for omitting implemented skills. `git diff --check` passed. Native commands `claude plugin validate --strict ./plugins/jasperreports` and `claude plugin validate --strict .` passed, with one non-blocking plugin-directory icon finding; the validator discovered 24 skills and one agent.
+
+The committed-payload installation command `python3 tests/plugin-install/check_install.py` passed in a login shell: strict plugin/marketplace validation, isolated installation of all 24 skills and one reviewer, identical bundled license, exclusion of repository tooling and expected failure for a broken marketplace source. The script sanitized its output and made no model calls.
+
+Independent runtime command, sanitized: `JAVA_HOME=<isolated JDK 17> <isolated Maven 3.9.11>/bin/mvn -B -ntp -Dmaven.repo.local=<isolated Maven cache> -f tests/report-smoke/pom.xml -Dtest=SpringIntegrationTest,BuildPackagingTest,PerformanceTest,PdfTest,SpreadsheetsTest test` — six tests passed on JasperReports 7.1.1 and Temurin 17.0.21.1. These reused the committed fixtures rather than executing model-produced application code.
+
+Supported Studio conversion/migration coverage (#44) remains postponed and was not attempted. No screen-recording-dependent checks were run. PDF/A and PDF/UA conformance, assistive-technology review, spreadsheet application rendering/recalculation and production HTTP routing remain unverified; passing the guidance cases does not establish these output properties. The full three-run, with/without-plugin release gate for the whole plugin remains outstanding and needs a separate approved usage allowance.
+
 ## Release acceptance
 
 - Structural tests and the Java fixture pass.
 - Authoritative Claude manifest validation and actual skill/agent loading pass.
-- Every skill's positive/edge cases passes all outcome graders across three runs.
+- Each skill's positive and edge cases pass all outcome graders across three runs.
 - Expected skill selection occurs on each with-plugin positive/edge run.
 - Each per-skill near miss avoids its excluded skill; another relevant skill remains allowed.
 - The unrelated request does not invoke JasperReports skills.
@@ -152,7 +191,7 @@ The Spring integration test ran on JasperReports Library 7.1.1, Java 17, Spring 
 
 Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/report-smoke/pom.xml -Dmaven.repo.local=<isolated Maven cache> -Dtest=SpringIntegrationTest test`. Result: 1 Spring integration test passed. The full report-smoke suite passed all 76 tests on the same runtime. The plugin structural suite (`<isolated Python> -m unittest discover -s tests`) passed all 15 tests, and `git diff --check` passed.
 
-The three `spring-integration-*` eval cases cover normal endpoint design, unsafe path and response failure handling, and a report-layout non-trigger. They were not run because the Claude Code CLI was unavailable in the environment; no eval usage was consumed. Native strict plugin validation was also unavailable for the same reason. The eval cases therefore still need execution with the plugin before this skill is behaviorally certified.
+The three `spring-integration-*` eval cases cover normal endpoint design, unsafe path and response failure handling, and a report-layout non-trigger. They were initially skipped because a non-login shell did not find the CLI on `PATH`; that did not establish that the CLI was absent. Native strict plugin validation was also skipped then. See the [evaluation follow-up](#evaluation-follow-up-after-the-specialist-merge) for subsequent results.
 
 ## Targeted validation of issue #35
 
@@ -160,7 +199,7 @@ The Maven smoke project now enforces JasperReports dependency convergence, inclu
 
 Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/report-smoke/pom.xml -Dmaven.repo.local=<isolated Maven cache> clean package`. Result: clean package passed with all 77 report-smoke tests on JasperReports Library 7.1.1 and Java 17. Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/build-packaging/incompatible-version/pom.xml -Dmaven.repo.local=<isolated Maven cache> validate`. Expected result: build rejected by the Enforcer dependency-convergence rule for `net.sf.jasperreports:jasperreports`. The plugin structural suite (`<isolated Python> -m unittest discover -s tests`) passed all 15 tests, and `git diff --check` passed.
 
-The three `build-packaging-*` Claude eval cases were not run because the Claude Code CLI was unavailable; no eval usage was consumed. Native strict plugin validation was also unavailable. Gradle and container recommendations remain guidance, not runtime-validated examples.
+The three `build-packaging-*` Claude eval cases and native strict plugin validation were initially skipped after a shell `PATH` lookup failure. See the [evaluation follow-up](#evaluation-follow-up-after-the-specialist-merge) for subsequent results. Gradle and container recommendations remain guidance, not runtime-validated examples.
 
 ## Targeted validation of issue #33
 
@@ -170,7 +209,7 @@ One clean-package run on JasperReports Library 7.1.1 and Java 17 observed 2,572 
 
 Sanitized command: `<isolated Maven 3.9.11>/bin/mvn -f tests/report-smoke/pom.xml -Dmaven.repo.local=<isolated Maven cache> clean package`. Result: all 79 report-smoke tests passed, including both performance tests. The plugin structural suite (`<isolated Python> -m unittest discover -s tests`) passed all 15 tests, and `git diff --check` passed.
 
-The three `performance-*` Claude eval cases were not run because the Claude Code CLI was unavailable; no eval usage was consumed. Native strict plugin validation was also unavailable. The measurements are single-run synthetic evidence, not repeated production-like benchmarks.
+The three `performance-*` Claude eval cases and native strict plugin validation were initially skipped after a shell `PATH` lookup failure. See the [evaluation follow-up](#evaluation-follow-up-after-the-specialist-merge) for subsequent results. The measurements are single-run synthetic evidence, not repeated production-like benchmarks.
 
 ## Targeted validation of issue #37
 

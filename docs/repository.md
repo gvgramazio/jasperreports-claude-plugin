@@ -10,7 +10,7 @@ by writing this checkout. A maintainer must publish the files and apply settings
    later. CI supports both; the ruleset selects `~DEFAULT_BRANCH`.
 2. Enable Issues, Discussions if useful, private vulnerability reporting, and
    dependency alerts where the repository plan supports them.
-3. Under pull-request settings, enable **rebase merging only** so that each atomic commit reaches `master` unchanged, and enable automatic deletion of merged topic branches.
+3. Under pull-request settings, enable **rebase merging only** so that each atomic change reaches `master` as a separate commit, and enable automatic deletion of merged topic branches. Rebasing changes commit hashes.
 4. Publish the workflows, open a bootstrap PR and run CI so the check contexts
    `structural`, `report-smoke`, `plugin-install`, `pr-title` and `commitlint` are registered.
 5. Create/import a branch ruleset using the
@@ -38,7 +38,7 @@ depends on visibility and plan. Review the rules against the actual repository.
 
 - Runs structural tests, a Java 17 / JasperReports 7.1.1 runtime fixture, and strict validation plus an isolated marketplace install with a pinned Claude Code CLI.
 - Validates PR titles and every individual PR commit, including fork PRs.
-- Checks every commit because rebase merging puts each one on `master` unchanged; the PR title is checked separately and is not used as a commit subject.
+- Checks every commit because rebase merging preserves the individual changes and commit messages on `master`; the PR title is checked separately and is not used as a commit subject.
 - Uses a read-only GitHub token, no additional secrets, and no `pull_request_target`. The only exception is the release job, which runs on pushes to `master`, pins its action to a commit and has write access to contents, issues and pull requests, using the default `GITHUB_TOKEN` to maintain the release PR, tags and GitHub releases.
 - Does not call Claude models, authenticate to a provider or publish eval output automatically.
 - Does not execute production templates or connect databases.
@@ -50,6 +50,12 @@ For stronger supply-chain controls, pin action references to verified immutable
 SHAs and review updates. Do not add privileged publishing permissions to ordinary
 PR jobs. If a merge queue is enabled later, add `merge_group` triggers and ensure
 every required check can run there.
+
+## Clean up merged topic branches
+
+Run `git fetch --prune origin` to remove remote-tracking refs for branches deleted on GitHub; it does not delete local branches or live remote branches. With a clean working tree, switch to `master` and fast-forward it with `git merge --ff-only origin/master`. Check `git worktree list` before deleting any branch.
+
+Use `git branch -d <branch>` for branches merged by ancestry. For rebased PRs, ancestry can differ: verify the merged PR and inspect `git cherry master <branch>` for unmatched `+` patches before considering `git branch -D <branch>`. Preserve branches with unmatched work, active PRs or worktrees. Remove a live remote branch only after the same checks; do not blindly delete every branch with a missing upstream.
 
 ## Suggested sequence of small PRs
 

@@ -63,6 +63,19 @@ class PluginTests(unittest.TestCase):
         prose = re.sub(r"```.*?```|`[^`]*`", " ", text, flags=re.DOTALL)
         self.assertGreaterEqual(len(re.findall(r"[A-Za-z0-9][\w'-]*", prose)), 40)
 
+    def test_readmes_and_catalog_list_every_skill(self):
+        skills = [path.parent.name for path in (PLUGIN / "skills").glob("*/SKILL.md")]
+        for path in (ROOT / "README.md", PLUGIN / "README.md"):
+            with self.subTest(path=path):
+                commands = re.findall(r"\| `/jasperreports:([\w-]+)` \|",
+                                      path.read_text(encoding="utf-8"))
+                self.assertCountEqual(commands, skills)
+        catalog = (ROOT / "docs/catalog.md").read_text(encoding="utf-8")
+        implementations = re.findall(
+            r"\[Implemented\]\(\.\./plugins/jasperreports/skills/([\w-]+)/SKILL\.md\)",
+            catalog)
+        self.assertCountEqual(implementations, skills)
+
     def test_components_have_valid_discovery_metadata(self):
         paths = list((PLUGIN / "skills").glob("*/SKILL.md"))
         self.assertTrue(paths)

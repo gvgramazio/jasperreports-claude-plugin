@@ -6,7 +6,7 @@
 .claude-plugin/            Marketplace manifest listing the plugin below
 plugins/jasperreports/     The plugin; the only folder copied on install
   .claude-plugin/          Plugin manifest
-  skills/                  One SKILL.md per initial skill
+  skills/                  One SKILL.md per implemented skill (24)
   agents/                  Read-only report reviewer
   evals/                   Claude behavioral prompts and graders
 tests/                     Packaging/governance tests and Java runtime fixture
@@ -14,10 +14,7 @@ docs/                      Catalog, platform, testing, governance
 .github/                   CI, issue/PR templates, CODEOWNERS, ruleset template
 ```
 
-Keep repository tooling out of `plugins/jasperreports/`; everything in it ships
-to users and is what Anthropic's directory validates and scans. Evals stay
-inside it because `claude plugin eval` only reads eval directories within the
-plugin.
+Keep repository tooling out of `plugins/jasperreports/`; its committed payload ships to users and is what Anthropic's directory validates and scans. Evals stay inside it because `claude plugin eval` only reads eval directories within the plugin. Generated eval results are ignored local evidence, not part of the committed distribution.
 
 Use standard component discovery; the manifest need not repeat skill/agent paths.
 Keep task guidance inside skills. A plugin-root CLAUDE.md is not injected as

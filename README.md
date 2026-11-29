@@ -22,12 +22,14 @@ With Claude Code installed, load the checkout for one development session:
 claude --plugin-dir ./plugins/jasperreports
 ```
 
-To install from the repository marketplace, run these commands in Claude Code:
+To install the latest release, run these commands in Claude Code:
 
 ```text
-/plugin marketplace add gvgramazio/jasperreports-claude-plugin
+/plugin marketplace add gvgramazio/jasperreports-claude-plugin#stable
 /plugin install jasperreports@jasperreports-tools
 ```
+
+The `stable` branch points at the latest release; releases are currently prereleases, as described in the [changelog](CHANGELOG.md). Omitting `#stable` tracks `master`, which may contain unreleased changes. To switch channels, remove the marketplace with `/plugin marketplace remove jasperreports-tools`, which also uninstalls the plugin, then add it again with the other ref and reinstall.
 
 The repository is a marketplace whose single plugin lives in [`plugins/jasperreports/`](plugins/jasperreports). Only that folder is copied when the plugin is installed; tests, docs, and repository tooling stay at the root. Validate the plugin and marketplace as described in [testing](docs/testing.md).
 

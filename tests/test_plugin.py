@@ -257,9 +257,23 @@ class PluginTests(unittest.TestCase):
         job = workflow["jobs"]["release-please"]
         self.assertEqual(job["permissions"], {"contents": "write", "issues": "write",
                                               "pull-requests": "write"})
-        self.assertEqual(len(job["steps"]), 1)
-        self.assertRegex(job["steps"][0]["uses"],
+        self.assertEqual(len(job["steps"]), 2)
+        release, stable = job["steps"]
+        self.assertRegex(release["uses"],
                          r"^googleapis/release-please-action@[0-9a-f]{40}$")
+        self.assertEqual(stable["if"],
+                         "${{ steps.release.outputs.release_created == 'true' }}")
+        self.assertEqual(stable["env"]["RELEASE_SHA"],
+                         "${{ steps.release.outputs.sha }}")
+        self.assertIn("git/refs/heads/stable", stable["run"])
+        self.assertIn("force=false", stable["run"])
+
+    def test_stable_ruleset_blocks_deletion_and_force_pushes(self):
+        ruleset = json.loads((ROOT / ".github/stable-ruleset.json").read_text())
+        self.assertEqual(ruleset["conditions"]["ref_name"]["include"],
+                         ["refs/heads/stable"])
+        self.assertEqual({rule["type"] for rule in ruleset["rules"]},
+                         {"deletion", "non_fast_forward"})
 
     def test_release_manifest_matches_plugin_version(self):
         config = json.loads((ROOT / "release-please-config.json").read_text())

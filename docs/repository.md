@@ -28,7 +28,8 @@ by writing this checkout. A maintainer must publish the files and apply settings
    Issue templates do not presume those labels already exist.
 9. Confirm [CODEOWNERS](../.github/CODEOWNERS) resolves to an owner with write access.
 10. Under **Settings → Actions → General → Workflow permissions**, keep the default read-only token and enable **Allow GitHub Actions to create and approve pull requests**, so that the release workflow can open release PRs.
-11. Create the first skill-roadmap issues from [the catalog](catalog.md).
+11. Create the `stable` branch at the latest release tag and import the [stable ruleset](../.github/stable-ruleset.json), which blocks deletion and force pushes. It deliberately does not restrict updates or require PRs, so that the release workflow can fast-forward `stable` with the default `GITHUB_TOKEN` without a bypass actor. Only collaborators with write access can push to it; if you add any, review whether `stable` needs a narrower update restriction.
+12. Create the first skill-roadmap issues from [the catalog](catalog.md).
 
 The ruleset JSON is a proposed GitHub configuration, not a locally enforceable
 policy or an assertion that the API has accepted it. Branch protection availability
@@ -39,7 +40,7 @@ depends on visibility and plan. Review the rules against the actual repository.
 - Runs structural tests, a Java 17 / JasperReports 7.1.1 runtime fixture, and strict validation plus an isolated marketplace install with a pinned Claude Code CLI.
 - Validates PR titles and every individual PR commit, including fork PRs.
 - Checks every commit because rebase merging preserves the individual changes and commit messages on `master`; the PR title is checked separately and is not used as a commit subject.
-- Uses a read-only GitHub token, no additional secrets, and no `pull_request_target`. The only exception is the release job, which runs on pushes to `master`, pins its action to a commit and has write access to contents, issues and pull requests, using the default `GITHUB_TOKEN` to maintain the release PR, tags and GitHub releases.
+- Uses a read-only GitHub token, no additional secrets, and no `pull_request_target`. The only exception is the release job, which runs on pushes to `master`, pins its action to a commit and has write access to contents, issues and pull requests, using the default `GITHUB_TOKEN` to maintain the release PR, tags and GitHub releases, and to fast-forward `stable` to each release.
 - Does not call Claude models, authenticate to a provider or publish eval output automatically.
 - Does not execute production templates or connect databases.
 - Dependabot proposes dependency/action updates; it does not auto-merge them.

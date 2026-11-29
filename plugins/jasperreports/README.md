@@ -6,10 +6,10 @@ This is a community plugin. It is not an official Jaspersoft or Anthropic produc
 
 ## Install
 
-In a Claude Code session, add the marketplace before installing:
+In a Claude Code session, add the marketplace at its `stable` branch, which points at the latest release, before installing:
 
 ```text
-/plugin marketplace add gvgramazio/jasperreports-claude-plugin
+/plugin marketplace add gvgramazio/jasperreports-claude-plugin#stable
 /plugin install jasperreports@jasperreports-tools
 ```
 

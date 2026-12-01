@@ -12,7 +12,7 @@
     <jasperreports.version>7.1.1</jasperreports.version>
     <apache.poi.version>5.4.1</apache.poi.version>
     <bouncycastle.version>1.85</bouncycastle.version>
-    <spring-boot.version>3.5.7</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
     <spring-framework.version>6.2.19</spring-framework.version>
   </properties>
   <dependencyManagement>
